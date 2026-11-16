@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BaibolyDesktop.Views.ProjectionWindow"
+        Title="Baiboly — Projection"
+        Icon="avares://BaibolyDesktop/Assets/app-icon.png"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        Background="#FFFFFF">
+
+    <Grid Background="{Binding BackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Référence (ex. "Gen 1:16") + titre de passage éventuel -->
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,24,0,0">
+            <TextBlock Text="{Binding Reference}"
+                       FontSize="32"
+                       Foreground="#6B7280"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding VerseTitle}"
+                       FontSize="22"
+                       Foreground="#9CA3AF"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Le verset ENTIER, mis à l'échelle de l'écran (aucune troncature) -->
+        <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly"
+                 Margin="48,8,48,40">
+            <TextBlock Text="{Binding Text}"
+                       Width="1500"
+                       FontSize="60"
+                       FontWeight="SemiBold"
+                       Foreground="#1F1F1F"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap" />
+        </Viewbox>
+    </Grid>
+</Window>

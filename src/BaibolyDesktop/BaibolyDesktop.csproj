@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    Serveur HTTP + WebSocket (Kestrel) intégré au process Avalonia :
+    c'est lui qui reçoit les commandes depuis le mobile, sur le réseau local.
+    Cross-platform (Windows + Linux), contrairement à HttpListener.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.10.2" />
+    <PackageReference Include="Avalonia" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.2" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <!-- Lecture directe de baiboly_mg.db : le MÊME fichier SQLite que l'app Android -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Icône de l'app (reprise des mipmap Android) et géométries d'icônes -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- La base embarquée est copiée à côté de l'exécutable : l'app
+         fonctionne aussi hors du dépôt (dotnet run et publication). -->
+    <None Include="..\..\data\baiboly_mg.db" Link="data/baiboly_mg.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
