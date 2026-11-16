@@ -1,0 +1,33 @@
+
+# .NET SDK local
+.dotnet/
+
+# Build outputs
+**/bin/
+**/obj/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# User data and local databases
+**/data/baiboly_marks.db
