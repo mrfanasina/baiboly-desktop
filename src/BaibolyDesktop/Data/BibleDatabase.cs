@@ -7,7 +7,7 @@ namespace BaibolyDesktop.Data;
 /// <summary>
 /// Portage de com.fa.baiboly.data.DatabaseHelper + BibleRepository.
 ///
-/// ⚠️ Stratégie DB : on utilise LE MÊME FICHIER SQLite que le mobile
+/// Stratégie DB : on utilise LE MÊME FICHIER SQLite que le mobile
 /// (baiboly_mg.db, pré-rempli dans app/src/main/assets/). Pas de migration
 /// de SGBD, pas de Mapping OO (Room/EF) : les requêtes SQL sont les
 /// mêmes que côté Java, donc mêmes données et mêmes entités.
@@ -68,7 +68,7 @@ public class BibleDatabase
     };
 
     // =========================
-    // 📚 BOOKS — miroir de BibleRepository.getBooks(testament, lang)
+    // BOOKS — miroir de BibleRepository.getBooks(testament, lang)
     // =========================
     public List<Book> GetBooks(string testament, string lang = "mg")
     {
@@ -113,7 +113,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 📖 CHAPTERS — miroir de BibleRepository.getChapters(bookId)
+    // CHAPTERS — miroir de BibleRepository.getChapters(bookId)
     // =========================
     public List<Chapter> GetChapters(int bookId)
     {
@@ -143,7 +143,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 📜 VERSES — miroir de BibleRepository.getVerses(bookId, chapter)
+    // VERSES — miroir de BibleRepository.getVerses(bookId, chapter)
     // =========================
     public List<Verse> GetVerses(int bookId, int chapter)
     {
@@ -175,7 +175,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 🕑 HISTORY — table créée côté mobile par DatabaseHelper
+    // HISTORY — table créée côté mobile par DatabaseHelper
     // =========================
     public void AddHistory(string reading, string type = "bible")
     {
@@ -227,8 +227,25 @@ public class BibleDatabase
         return items;
     }
 
+    public void DeleteHistory(long id)
+    {
+        using var db = Open();
+        var cmd = db.CreateCommand();
+        cmd.CommandText = "DELETE FROM history WHERE id = $id";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    public void ClearHistory()
+    {
+        using var db = Open();
+        var cmd = db.CreateCommand();
+        cmd.CommandText = "DELETE FROM history";
+        cmd.ExecuteNonQuery();
+    }
+
     // =========================
-    // 📅 LECTURES DU JOUR — miroir de ReadingRepository/ReadingService
+    // LECTURES DU JOUR — miroir de ReadingRepository/ReadingService
     // =========================
 
     /// <summary>
@@ -313,7 +330,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // ⛪ PERIKOPA — miroir de PerikopaRepository/PerikopaService
+    // PERIKOPA — miroir de PerikopaRepository/PerikopaService
     // =========================
 
     /// <summary>Pérékopa d'une date précise (date au format yyyy-MM-dd).</summary>
@@ -384,7 +401,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 🔎 RÉSOLUTION DE RÉFÉRENCE ("Gen 2:4-9", "1 Kor 8:1-7")
+    // RÉSOLUTION DE RÉFÉRENCE ("Gen 2:4-9", "1 Kor 8:1-7")
     // =========================
 
     private static readonly Regex ReferencePattern = new(
@@ -448,7 +465,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 🔍 RECHERCHE FTS — table bible_fts (rowid = bible_verses.id)
+    // RECHERCHE FTS — table bible_fts (rowid = bible_verses.id)
     // =========================
 
     public List<SearchResult> Search(string query, int limit = 60)
@@ -491,7 +508,7 @@ public class BibleDatabase
     }
 
     // =========================
-    // 📖 RÉSOLUTION D'UNE RÉFÉRENCE PARSÉE (BibleRefParser)
+    // RÉSOLUTION D'UNE RÉFÉRENCE PARSÉE (BibleRefParser)
     // =========================
 
     /// <summary>Livre par numéro canonique (1..66).</summary>

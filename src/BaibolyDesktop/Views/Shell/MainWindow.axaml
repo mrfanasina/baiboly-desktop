@@ -1,0 +1,328 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:home="using:BaibolyDesktop.Views.Home"
+        xmlns:bible="using:BaibolyDesktop.Views.Bible"
+        xmlns:search="using:BaibolyDesktop.Views.Search"
+        xmlns:fihirana="using:BaibolyDesktop.Views.Fihirana"
+        xmlns:fanekena="using:BaibolyDesktop.Views.Fanekena"
+        xmlns:mofonaina="using:BaibolyDesktop.Views.Mofonaina"
+        xmlns:history="using:BaibolyDesktop.Views.History"
+        xmlns:settings="using:BaibolyDesktop.Views.Settings"
+        xmlns:reader="using:BaibolyDesktop.Views.Reader"
+        mc:Ignorable="d"
+        x:Class="BaibolyDesktop.Views.Shell.MainWindow"
+        Title="Baiboly"
+        Icon="avares://BaibolyDesktop/Assets/app-icon.png"
+        Width="1220" Height="820"
+        MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        FontSize="15"
+        Background="#E9EEF3">
+
+    <Window.Styles>
+        <StyleInclude Source="avares://BaibolyDesktop/Views/Shared/Styles.axaml" />
+    </Window.Styles>
+
+    <Grid>
+        <!-- ================= FOND GLOBAL ================= -->
+        <!-- L'image choisie est le fond de toute l'application : elle passe
+             derrière les pages et la sidebar en verre. -->
+        <Image Source="{Binding BackgroundImageUri}"
+               Stretch="UniformToFill" Opacity="0.90"
+               IsHitTestVisible="False" />
+        <Border Background="#A0F2F5F7" IsHitTestVisible="False" />
+
+        <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
+        <!-- ================= SIDEBAR GAUCHE ================= -->
+        <Border x:Name="Sidebar" Grid.RowSpan="2" Grid.Column="0"
+                Classes.open="{Binding SidebarOpen}">
+            <Grid RowDefinitions="Auto,*,Auto">
+
+                <!-- Logo + nom + chevron -->
+                <Button Grid.Row="0"
+                        Classes="nav"
+                        Command="{Binding ToggleSidebarCommand}"
+                        Height="52"
+                        Margin="6,6,2,2 "
+                        Padding="8,0"
+                        ToolTip.Tip="Hamoha / hanidy ny menio">
+                    <Grid ColumnDefinitions="Auto,*,20">
+                        <!-- Logo image (voir explication plus bas) -->
+                        <Border Width="28"
+                                Height="36" 
+                                ClipToBounds="True">
+                            <Image Source="avares://BaibolyDesktop/Assets/app-icon-foreground.png"
+                                Stretch="UniformToFill" />
+                        </Border>
+
+                        <TextBlock Grid.Column="1" Classes="navLabel"
+                                Text="Baiboly" FontSize="16" FontWeight="Bold"
+                                Foreground="#1F2A25" Margin="12,0,12,0"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis" />
+
+                        <Path Grid.Column="2" Classes="navIcon"
+                            Data="{StaticResource IcoChevronLeftLine}"
+                            Stroke="#8A8578" Width="16" Height="16"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            IsVisible="{Binding SidebarOpen}" />
+                    </Grid>
+                </Button>
+
+                <ScrollViewer Grid.Row="1"
+                            VerticalScrollBarVisibility="Hidden"
+                            HorizontalScrollBarVisibility="Disabled"
+                            Margin="10,4,10,8">       
+                    <StackPanel Spacing="4">
+
+
+                        <Button Classes="nav" Classes.active="{Binding IsHome}"
+                                Command="{Binding GoHomeCommand}" ToolTip.Tip="Fandraisana">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoHomeLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fandraisana" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsBible}"
+                                Command="{Binding GoBibleCommand}" ToolTip.Tip="Baiboly">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoBookLine}" />
+                                    <TextBlock Classes="navLabel" Text="Baiboly" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsFihirana}"
+                                Command="{Binding GoFihiranaCommand}" ToolTip.Tip="Fihirana">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoMusicLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fihirana" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsFanekena}"
+                                Command="{Binding GoFanekenaCommand}" ToolTip.Tip="Fanekena">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoFileLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fanekena" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Classes="nav" Classes.active="{Binding Is}"
+                                Command="{Binding GoFanekenaCommand}" ToolTip.Tip="Fanekena">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoBook}" />
+                                    <TextBlock Classes="navLabel" Text="Fanekena" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsSearch}"
+                                Command="{Binding GoSearchCommand}" ToolTip.Tip="Fikarohana (Ctrl+K)">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoSearchLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fikarohana" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Border Height="1" Classes="sep" Background="#22000000" Margin="12,14,12,4" />
+
+                        <Button Classes="nav" Classes.active="{Binding IsMofonaina}"
+                                Command="{Binding GoMofonainaCommand}" ToolTip.Tip="Mofonaina">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoFlameLine}" />
+                                    <TextBlock Classes="navLabel" Text="Mofonaina" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Command="{Binding OpenAiChatCommand}"
+                                ToolTip.Tip="Fanazavana IA (Ctrl+I)">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoSparkLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fanazavana IA" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsHistory}"
+                                Command="{Binding GoHistoryCommand}" ToolTip.Tip="Historique">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoHistoryLine}" />
+                                    <TextBlock Classes="navLabel" Text="Historique" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsSettings}"
+                                Command="{Binding GoSettingsCommand}" ToolTip.Tip="Réglages (Ctrl+,)">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoGearLine}" />
+                                    <TextBlock Classes="navLabel" Text="Réglages" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Border Height="1" Classes="sep" Background="#22000000" Margin="12,14,12,4" />
+
+                        <Button Classes="nav" Click="OnQrClick"
+                                ToolTip.Tip="Asehoy ny code QR ho an'ny finday">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoQrLine}" />
+                                    <TextBlock Classes="navLabel" Text="Finday" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- État de la base -->
+                <Border Grid.Row="2" Margin="12,8,12,14" Padding="12,10"
+                        CornerRadius="10" Background="rgb(255, 199, 102)"
+                        BorderBrush="rgb(255, 186, 102)" BorderThickness="1">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Ellipse Width="8" Height="8" Fill="#E9A15B" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="navLabel"
+                                Text="{Binding Status}" FontSize="11"
+                                Foreground="#6E7B75" Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>       
+
+        <!-- ================= ZONE PRINCIPALE ================= -->
+        <Grid Grid.Row="0" Grid.Column="1">
+
+            <home:HomeView IsVisible="{Binding IsHome}" />
+            <bible:BibleView IsVisible="{Binding IsBible}" />
+            <search:SearchView IsVisible="{Binding IsSearch}" />
+            <fihirana:FihiranaView IsVisible="{Binding IsFihirana}" />
+            <fanekena:FanekenaView IsVisible="{Binding IsFanekena}" />
+            <mofonaina:MofonainaView IsVisible="{Binding IsMofonaina}" />
+            <history:HistoryView IsVisible="{Binding IsHistory}" />
+            <settings:SettingsView IsVisible="{Binding IsSettings}" />
+        </Grid>
+
+        <!-- ================= PANNEAU PROJECTION (bas, fermé par défaut) ================= -->
+        <StackPanel Grid.Row="1" Grid.Column="1" Background="#D9F2F5F7">
+            <Border BorderBrush="#E4DED0" BorderThickness="0,0.5,0,0"
+                    IsVisible="{Binding ProjectionPanelOpen}">
+                <Grid ColumnDefinitions="150,*,Auto" Margin="14,10">
+                    <!-- Mini aperçu de ce qui est projeté -->
+                    <Border Background="#24312F" CornerRadius="6" Padding="8" Height="84"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Projection.Reference}" FontSize="11"
+                                       Foreground="#B4B2A9" />
+                            <TextBlock Text="{Binding Projection.Text}" FontSize="11"
+                                       Foreground="#F4EFE4" TextWrapping="Wrap" MaxHeight="42"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Projection.Reference}" FontWeight="SemiBold"
+                                   FontSize="14" Foreground="#312c24" />
+                        <TextBlock Text="Aperçu de l'écran projeté" FontSize="12"
+                                   Foreground="#7b786e" />
+                        <TextBlock Text="{Binding Status}" FontSize="12" Foreground="#8A8578"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                                VerticalAlignment="Center">
+                        <Button Classes="ghost" Padding="7,5"
+                                Command="{Binding Projection.PreviousCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                                <TextBlock Text="Teo aloha" Foreground="#24312F"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="ghost" Padding="7,5"
+                                Command="{Binding Projection.NextCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Manaraka" Foreground="#24312F"
+                                           VerticalAlignment="Center" />
+                                <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                      Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="ghost" Padding="7,5"
+                                Command="{Binding Projection.BlankCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#24312F" />
+                                <TextBlock Text="Mainty" Foreground="#24312F"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="primary" Padding="8,6" Click="OnProjectionClick">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="#FFFFFF" />
+                                <TextBlock Text="Projection" Foreground="#FFFFFF"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Barre d'état : ouverture/fermeture de la projection -->
+            <Border Height="34" Padding="10,0" Background="#D9F2F5F7">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <Button Classes="ghost" Padding="4,3"
+                            Command="{Binding ToggleProjectionPanelCommand}"
+                            ToolTip.Tip="Hamoha / hanidy ny projection">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="#24312F" />
+                            <TextBlock Text="Projection" Foreground="#24312F"
+                                       VerticalAlignment="Center" />
+                            <Path Classes="icon" Data="{StaticResource IcoChevronDown}"
+                                  Fill="#6E7B75" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="12"
+                               Foreground="#6E7B75" VerticalAlignment="Center" Margin="10,0" />
+                    <TextBlock Grid.Column="3" Text="{Binding Projection.Reference}" FontSize="12"
+                               Foreground="#8A8578" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ================= LECTURE PLEIN ÉCRAN (texte seul) ================= -->
+        <reader:ReaderView Grid.RowSpan="2" Grid.ColumnSpan="2"
+                           IsVisible="{Binding IsReaderFullscreen}" />
+
+        </Grid>
+    </Grid>
+</Window>

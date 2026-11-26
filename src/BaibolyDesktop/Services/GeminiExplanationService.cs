@@ -79,6 +79,17 @@ public class GeminiExplanationService
     }
 
     /// <summary>
+    /// Réinjecte les échanges restaurés depuis le disque : la conversation
+    /// reprend exactement là où elle s'était arrêtée (comme la restauration
+    /// de ChatHistoryDbHelper côté mobile).
+    /// </summary>
+    public void RestoreConversation(IEnumerable<(string User, string Assistant)> exchanges)
+    {
+        _transcript.Clear();
+        _transcript.AddRange(exchanges);
+    }
+
+    /// <summary>
     /// Envoie le message sur le modèle courant, bascule automatiquement sur
     /// le suivant en cas de 503/429/404, comme gererEchec() côté Java.
     /// Retourne null si tous les modèles ont échoué.
@@ -87,7 +98,7 @@ public class GeminiExplanationService
     {
         if (!IsConfigured)
         {
-            return "GEMINI_API_KEY tsy voafaritra (variable d'environnement).";
+            return " GEMINI_API_KEY tsy voafaritra (variable d'environnement).";
         }
 
         for (var attempt = 0; attempt < CandidateModels.Length; attempt++)
@@ -113,12 +124,12 @@ public class GeminiExplanationService
                         _modelIndex = (_modelIndex + 1) % CandidateModels.Length;
                         continue;
                     }
-                    return Summarize(error);
+                    return "❌ " + Summarize(error);
                 }
 
                 var body = await response.Content.ReadAsStringAsync();
                 var text = ExtractText(body);
-                if (text is null) return "Réponse illisible de l'API.";
+                if (text is null) return "❌ Réponse illisible de l'API.";
 
                 _transcript.Add((message, text));
                 return text;

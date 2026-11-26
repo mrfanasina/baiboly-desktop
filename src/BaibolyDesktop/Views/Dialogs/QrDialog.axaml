@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="BaibolyDesktop.Views.QrDialog"
+        x:Class="BaibolyDesktop.Views.Dialogs.QrDialog"
         Title="Fifandraisana amin'ny finday"
         Icon="avares://BaibolyDesktop/Assets/app-icon.png"
         Width="420" Height="540"

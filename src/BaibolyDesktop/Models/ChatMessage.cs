@@ -7,4 +7,12 @@ public class ChatMessage
     public string Role { get; set; } = "user";
     public string Text { get; set; } = "";
     public long Timestamp { get; set; }
+
+    public bool IsUser => Role == "user";
+    public bool IsAssistant => Role == "assistant";
+
+    /// <summary>Heure locale courte, affichée sous la bulle.</summary>
+    public string TimeLabel => Timestamp <= 0
+        ? ""
+        : DateTimeOffset.FromUnixTimeMilliseconds(Timestamp).ToLocalTime().ToString("HH:mm");
 }

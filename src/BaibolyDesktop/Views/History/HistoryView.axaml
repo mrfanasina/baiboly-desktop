@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.History.HistoryView">
+    <Grid Margin="14" RowDefinitions="Auto,Auto,*" MaxWidth="900">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+                <TextBlock Text="HISTORIQUE" Classes="section" />
+                <TextBlock Text="Novakiana farany" FontSize="24" FontWeight="Bold"
+                           Foreground="#24312F" />
+                <TextBlock Text="{Binding HistoryPage.Status}" Classes="muted"
+                           IsVisible="{Binding HistoryPage.HasStatus}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top"
+                    Command="{Binding HistoryPage.ClearCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B45309" />
+                    <TextBlock Text="Fafao daholo" Foreground="#B45309"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Border Grid.Row="2" Classes="card" Padding="8" Margin="0,16,0,0">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding HistoryPage.Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#EEF2F5" BorderThickness="0,0,0,1"
+                                    Padding="6,2">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="6,2">
+                                    <Border Width="34" Height="34" CornerRadius="10"
+                                            Background="#E7EDEC" VerticalAlignment="Center">
+                                        <Path Classes="icon" Data="{StaticResource IcoHistory}"
+                                              Fill="#355C4A" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,4,8,4" Spacing="1">
+                                        <TextBlock Text="{Binding Reading}" FontSize="17"
+                                                   FontWeight="SemiBold" Foreground="#24312F" />
+                                        <TextBlock Text="{Binding WhenLabel}" FontSize="14"
+                                                   Foreground="#8A8578" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="ghost" Padding="10,6"
+                                            Margin="0,0,6,0"
+                                            Command="{Binding $parent[Window].DataContext.HistoryPage.OpenCommand}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Text="Sokafy" Foreground="#24312F" />
+                                    </Button>
+                                    <Button Grid.Column="3" Classes="ghost" Padding="9,6"
+                                            ToolTip.Tip="Fafao io andiany io"
+                                            Command="{Binding $parent[Window].DataContext.HistoryPage.DeleteCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Path Classes="icon" Data="{StaticResource IcoClose}"
+                                              Fill="#8A8578" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" IsVisible="{Binding HistoryPage.IsEmpty}"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#CFC8BA"
+                  Width="40" Height="40" />
+            <TextBlock Text="Tsy mbola misy vakiteny voatahiry." Classes="muted"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

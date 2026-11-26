@@ -1,0 +1,249 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Fihirana.FihiranaView">
+            <!-- ===== FIHIRANA ===== -->
+            <Grid Margin="12">
+
+                <!-- Liste : le fond est celui de la fenêtre. -->
+                <Grid IsVisible="{Binding Fihirana.IsList}">
+                    <Grid ColumnDefinitions="320,*">
+
+                    <!-- Pavnum : saisie du numéro comme sur mobile -->
+                    <Border Classes="card" Padding="14" Margin="0,0,12,0" VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="FIHIRANA" Classes="section" />
+                            <TextBlock Text="{Binding Fihirana.SelectedCategory}" FontSize="26"
+                                       FontWeight="Bold" Foreground="#24312F" />
+
+                            <Border Background="#F4EFE4" CornerRadius="16" Height="64">
+                                <Grid ColumnDefinitions="*,48">
+                                    <TextBox Text="{Binding Fihirana.NumberQuery}"
+                                             Background="Transparent" BorderThickness="0"
+                                             FontSize="30" FontWeight="Bold"
+                                             Foreground="#264653" TextAlignment="Center"
+                                             VerticalContentAlignment="Center"
+                                             Watermark="---"
+                                             KeyDown="OnFihiranaNumberKeyDown" />
+                                    <Button Grid.Column="1" Background="Transparent"
+                                            Padding="0" Margin="0,0,4,0"
+                                            Command="{Binding Fihirana.BackspaceCommand}"
+                                            ToolTip.Tip="Esory ny isa farany">
+                                        <Path Classes="icon" Data="{StaticResource IcoArrowLeft}"
+                                              Fill="#EF4444" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="{Binding Fihirana.Status}" Classes="muted"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MinHeight="20" />
+
+                            <UniformGrid Columns="3">
+                                <Button Classes="numpad" Content="1"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="1" />
+                                <Button Classes="numpad" Content="2"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="2" />
+                                <Button Classes="numpad" Content="3"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="3" />
+                                <Button Classes="numpad" Content="4"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="4" />
+                                <Button Classes="numpad" Content="5"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="5" />
+                                <Button Classes="numpad" Content="6"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="6" />
+                                <Button Classes="numpad" Content="7"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="7" />
+                                <Button Classes="numpad" Content="8"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="8" />
+                                <Button Classes="numpad" Content="9"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="9" />
+                                <Button Classes="numpad" Content="C"
+                                        Command="{Binding Fihirana.ClearNumberCommand}"
+                                        ToolTip.Tip="Fafao ny laharana" />
+                                <Button Classes="numpad" Content="0"
+                                        Command="{Binding Fihirana.PressDigitCommand}"
+                                        CommandParameter="0" />
+                                <Button Classes="numpad primary" Content="Sokafy"
+                                        Command="{Binding Fihirana.OpenNumberCommand}" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Catégories, recherche et liste -->
+                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+
+                        <ItemsControl ItemsSource="{Binding Fihirana.Categories}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Classes="chip"
+                                            Command="{Binding $parent[Window].DataContext.Fihirana.SelectCategoryCommand}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Text="{Binding}"
+                                                   Foreground="#7A4E1D" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                            <TextBox Classes="search"
+                                     Text="{Binding Fihirana.SearchQuery}"
+                                     Watermark="Hikaroka lohateny na tononkira…"
+                                     KeyDown="OnFihiranaSearchKeyDown" />
+                            <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0"
+                                    Command="{Binding Fihirana.SearchCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Path Classes="icon" Data="{StaticResource IcoSearch}" Fill="#FFFFFF" />
+                                    <TextBlock Text="Hikaroka" Foreground="#FFFFFF"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                    <!-- ListBox : virtualisation, indispensable pour les 827 hira FFPM -->
+                    <ListBox Grid.Row="2" ItemsSource="{Binding Fihirana.Songs}"
+                             Background="Transparent" BorderThickness="0" Padding="0">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="result" Padding="12,10" Margin="0,0,0,6"
+                                        Command="{Binding $parent[Window].DataContext.Fihirana.OpenSongCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="44,*,Auto">
+                                        <Border Width="38" Height="38" CornerRadius="19"
+                                                Background="#FBEDDD" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Number}" FontWeight="Bold"
+                                                       Foreground="#A9702F"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,8,0" Spacing="1">
+                                            <TextBlock Text="{Binding DisplayTitle}" FontSize="16"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#24312F" TextWrapping="Wrap"
+                                                       MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding FirstVerse}" Classes="muted"
+                                                       FontSize="13" MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Path Grid.Column="2" Classes="icon"
+                                              Data="{StaticResource IcoChevronRight}"
+                                              Fill="Transparent" Stroke="#CFC8BA" StrokeThickness="2" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- Détail d'un hira -->
+                <Grid IsVisible="{Binding Fihirana.IsSong}" RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="4,0,4,10">
+                        <Button Classes="ghost" Command="{Binding Fihirana.CloseSongCommand}"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                                <TextBlock Text="Fihirana" Foreground="#24312F" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="1"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="FIHIRANA" Classes="section" />
+                            <TextBlock Text="{Binding Fihirana.SongTitle}" FontSize="30"
+                                       FontWeight="Bold" Foreground="#24312F" />
+                            <TextBlock Text="{Binding Fihirana.Authors}" Classes="muted"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding Fihirana.HasAuthors}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="ghost" Margin="0,0,6,0" Padding="10,4"
+                                Content="A-" ToolTip.Tip="Kely kokoa ny soratra"
+                                Command="{Binding Fihirana.DecreaseFontCommand}" />
+                        <Button Grid.Column="3" Classes="ghost" Margin="0,0,10,0" Padding="10,4"
+                                Content="A+" ToolTip.Tip="Lehibe kokoa ny soratra"
+                                Command="{Binding Fihirana.IncreaseFontCommand}" />
+                        <Button Grid.Column="4" Classes="ghost" Margin="0,0,6,0"
+                                Command="{Binding Fihirana.PreviousCommand}"
+                                ToolTip.Tip="Hira teo aloha">
+                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                        </Button>
+                        <Button Grid.Column="5" Classes="ghost" Margin="0,0,6,0"
+                                Command="{Binding Fihirana.NextCommand}"
+                                ToolTip.Tip="Hira manaraka">
+                            <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                  Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                        </Button>
+                        <Button Grid.Column="6" Classes="ghost" Margin="0,0,6,0"
+                                IsVisible="{Binding Fihirana.HasSolfa}"
+                                Click="OnOpenSolfaClick"
+                                ToolTip.Tip="Sokafy ny solfa amin'ny varavarankely hafa">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Classes="icon" Data="{StaticResource IcoMusic}"
+                                      Fill="#24312F" Width="16" Height="16" />
+                                <TextBlock Text="Solfa" Foreground="#24312F"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="7" Classes="primary" Click="OnCopySongClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="#FFFFFF" />
+                                <TextBlock Text="Adikaina" Foreground="#FFFFFF"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1">
+                        <Border Classes="card" Padding="8,10,8,24" Margin="0,0,0,8"
+                                MaxWidth="1500" HorizontalAlignment="Stretch">
+                            <ItemsControl ItemsSource="{Binding Fihirana.Verses}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="2" Margin="8,0,8,16">
+                                            <TextBlock Text="{Binding Label}" FontSize="14"
+                                                       FontWeight="Bold" Foreground="#A9702F" />
+                                            <SelectableTextBlock Text="{Binding Text}"
+                                                                 TextWrapping="Wrap"
+                                                                 FontSize="{Binding $parent[Window].DataContext.Fihirana.SongFontSize}"
+                                                                 LineHeight="{Binding $parent[Window].DataContext.Fihirana.SongLineHeight}"
+                                                                 Foreground="#24312F"
+                                                                 FontFamily="Georgia, Liberation Serif, serif" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+</UserControl>

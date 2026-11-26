@@ -1,3 +1,4 @@
+using System.Text;
 using BaibolyDesktop.Models;
 using Microsoft.Data.Sqlite;
 
@@ -162,6 +163,136 @@ public class WorshipDatabase
         catch
         {
             return new List<string>();
+        }
+    }
+
+    // =========================
+    // SOLFA (tables ajoutées à baiboly_mg.db)
+    // =========================
+
+    /// <summary>Vrai si le hira possède une partition solfa importée.</summary>
+    public bool HasSolfa(string songId)
+    {
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT 1 FROM song_solfa_meta WHERE song_id = $songId LIMIT 1";
+            cmd.Parameters.AddWithValue("$songId", songId);
+            return cmd.ExecuteScalar() is not null;
+        }
+        catch
+        {
+            // Base plus ancienne sans les tables solfa : le bouton reste caché.
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Partition solfa d'un hira, lignes regroupées dans l'ordre d'impression.
+    /// Retourne null si le chant n'en a pas (ou si la table n'existe pas).
+    /// </summary>
+    public SolfaSheet? GetSolfa(string songId)
+    {
+        try
+        {
+            using var db = Open();
+
+            var meta = db.CreateCommand();
+            meta.CommandText = """
+                SELECT key_sig, time_sig, tempo, pages, note_count
+                FROM song_solfa_meta
+                WHERE song_id = $songId
+                """;
+            meta.Parameters.AddWithValue("$songId", songId);
+
+            SolfaSheet sheet;
+            using (var reader = meta.ExecuteReader())
+            {
+                if (!reader.Read()) return null;
+                sheet = new SolfaSheet
+                {
+                    SongId = songId,
+                    KeySig = reader.IsDBNull(0) ? null : reader.GetString(0),
+                    TimeSig = reader.IsDBNull(1) ? null : reader.GetString(1),
+                    Tempo = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    Pages = reader.IsDBNull(3) ? 0 : reader.GetInt32(3),
+                    NoteCount = reader.IsDBNull(4) ? 0 : reader.GetInt32(4)
+                };
+            }
+
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT page, line_no, seq, kind, content
+                FROM song_solfa
+                WHERE song_id = $songId
+                ORDER BY page, line_no, seq
+                """;
+            cmd.Parameters.AddWithValue("$songId", songId);
+
+            var page = -1;
+            var line = -1;
+            var number = 0;
+            var text = new StringBuilder();
+            var notation = 0;
+            var lyrics = 0;
+
+            using var rows = cmd.ExecuteReader();
+            while (rows.Read())
+            {
+                var nextPage = rows.GetInt32(0);
+                var nextLine = rows.GetInt32(1);
+                var kind = rows.IsDBNull(3) ? "mixed" : rows.GetString(3);
+                var content = rows.IsDBNull(4) ? "" : rows.GetString(4);
+
+                if (nextPage != page)
+                {
+                    Flush();
+                    page = nextPage;
+                    line = -1;
+                    number = 0;
+                }
+                if (nextLine != line)
+                {
+                    Flush();
+                    line = nextLine;
+                    number++;
+                }
+
+                if (text.Length > 0) text.Append(' ');
+                text.Append(content);
+                if (kind == "solfa") notation++;
+                else if (kind == "lyric") lyrics++;
+            }
+            Flush();
+
+            return sheet;
+
+            void Flush()
+            {
+                if (text.Length == 0) return;
+                var total = notation + lyrics;
+                sheet.Lines.Add(new SolfaLine
+                {
+                    Page = page,
+                    Number = number,
+                    // Une ligne de notation contient aussi des marques (|, -, .)
+                    // et parfois une syllabe isolée : on se base sur la
+                    // dominante (70 %), sinon la ligne est "mixed".
+                    Kind = total == 0 ? "mark"
+                         : notation * 10 >= total * 7 ? "solfa"
+                         : lyrics * 10 >= total * 7 ? "lyric"
+                         : "mixed",
+                    Text = text.ToString()
+                });
+                text.Clear();
+                notation = 0;
+                lyrics = 0;
+            }
+        }
+        catch
+        {
+            return null;
         }
     }
 

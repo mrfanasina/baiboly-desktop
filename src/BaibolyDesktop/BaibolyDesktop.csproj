@@ -33,6 +33,8 @@
   <ItemGroup>
     <!-- Icône de l'app (reprise des mipmap Android) et géométries d'icônes -->
     <AvaloniaResource Include="Assets\**" />
+    <!-- Illustrations de la maquette (fond des cartes de l'accueil) -->
+    <AvaloniaResource Include="..\..\images\*.jpg" Link="images\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

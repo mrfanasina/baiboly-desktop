@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using BaibolyDesktop.ViewModels;
-using BaibolyDesktop.Views;
+using BaibolyDesktop.Views.Shell;
 
 namespace BaibolyDesktop;
 

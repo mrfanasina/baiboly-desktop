@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="BaibolyDesktop.Views.ProjectionWindow"
+        x:Class="BaibolyDesktop.Views.Projection.ProjectionWindow"
         Title="Baiboly — Projection"
         Icon="avares://BaibolyDesktop/Assets/app-icon.png"
         SystemDecorations="None"

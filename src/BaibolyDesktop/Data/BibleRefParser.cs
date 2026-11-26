@@ -226,6 +226,11 @@ public static class BibleRefParser
         if (discrete is not null) return discrete;
 
         s = s.Replace('\u2013', '-').Replace('\u2014', '-');
+
+        // Forme du site : "Sal. 108. 1. 4" (chapitre. début. fin.)
+        // → "Sal. 108:1-4", avant la conversion des virgules.
+        s = Regex.Replace(s, @"(\d+)\s*\.\s*(\d+)\s*\.\s*(\d+)", "$1:$2-$3");
+
         s = s.Replace(',', '.');
         s = Regex.Replace(s, @"([A-Za-zÀ-ÿ'])(\d)", "$1 $2");
 

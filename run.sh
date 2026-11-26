@@ -2,7 +2,7 @@
 # Lance BaibolyDesktop.
 # Utilise le SDK .NET local (.dotnet) s'il existe, sinon celui du système.
 # Usage : ./run.sh [arguments passés à l'application]
-set -euo pipefail
+#set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$ROOT/src/BaibolyDesktop/BaibolyDesktop.csproj"

@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Settings.SettingsView">
+    <ScrollViewer>
+        <StackPanel Margin="14" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+            <StackPanel Spacing="4">
+                <TextBlock Text="RÉGLAGES" Classes="section" />
+                <TextBlock Text="Fampiasana" FontSize="26" FontWeight="Bold"
+                           Foreground="#24312F" />
+                <TextBlock Text="Ny safidy rehetra eto dia voatahiry ho azy."
+                           Classes="muted" />
+            </StackPanel>
+
+            <!-- Fond d'écran commun à toutes les pages -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoHighlight}" Fill="#355C4A" />
+                        <TextBlock Text="Fond d'écran" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="#24312F" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Misy ao amin'ny dossier images/ ny sary. Ny safidy dia mihatra amin'ny fandraisana, ny safidin'ny boky sy ny lisitry ny hira."
+                               Classes="muted" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding BackgroundOptions}"
+                              SelectedItem="{Binding SelectedBackground, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" FontSize="15" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Border Height="140" CornerRadius="12" ClipToBounds="True">
+                        <Grid>
+                            <Image Source="{Binding BackgroundImageUri}"
+                                   Stretch="UniformToFill" Opacity="0.9" />
+                            <Border Background="#D9F2F5F7" />
+                            <TextBlock Text="Aperçu du fond"
+                                       FontSize="15" FontWeight="SemiBold"
+                                       Foreground="#24312F"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Confort de lecture -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoBook}" Fill="#355C4A" />
+                        <TextBlock Text="Famakiana" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="#24312F" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Haben'ny soratra — mpamaky" Foreground="#24312F" />
+                            <TextBlock Text="Ampiasaina ao amin'ny Baiboly sy ny mpamaky." 
+                                       Classes="muted" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding ReaderFontSize, StringFormat={}{0:0} px}"
+                                   FontWeight="SemiBold" Foreground="#355C4A"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <Slider Minimum="14" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding ReaderFontSize, Mode=TwoWay}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Haben'ny soratra — sehatra feno" Foreground="#24312F" />
+                            <TextBlock Text="Ny fampisehoana sy ny projection (hatramin'ny 150 px)." Classes="muted" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding FullscreenFontSize, StringFormat={}{0:0} px}"
+                                   FontWeight="SemiBold" Foreground="#355C4A"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <Slider Minimum="18" Maximum="150" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding FullscreenFontSize, Mode=TwoWay}" />
+
+                    <CheckBox Content="Isa-marika isaky ny andininy"
+                              IsChecked="{Binding ShowVerseNumbers, Mode=TwoWay}" />
+                    <CheckBox Content="Andininy iray isaky ny andalana"
+                              IsChecked="{Binding OneVersePerLine, Mode=TwoWay}" />
+                    <CheckBox Content="Sisiny malalaka ao amin'ny Baiboly"
+                              IsChecked="{Binding BibleWideMargins, Mode=TwoWay}" />
+                    <CheckBox Content="Tsarovy ny haben'ny varavarankely"
+                              IsChecked="{Binding Settings.RememberWindow, Mode=TwoWay}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Classes="ghost" Command="{Binding ResetReaderSettingsCommand}">
+                            <TextBlock Text="Averina ny mahazatra" Foreground="#24312F" />
+                        </Button>
+                        <TextBlock Text="{Binding SettingsSaved}" Foreground="#355C4A"
+                                   VerticalAlignment="Center" FontSize="12"
+                                   IsVisible="{Binding HasSettingsSaved}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Assistant IA -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoAi}" Fill="#355C4A" />
+                        <TextBlock Text="Fanazavana IA" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="#24312F" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="#5E6B66" FontSize="13"
+                               Text="Ny resaka dia voatahiry eo an-toerana ary mbola mitohy rehefa manokatra ny rindranasa indray ianao. Ilaina ny variable GEMINI_API_KEY." />
+                    <Button Classes="primary" HorizontalAlignment="Left"
+                            Command="{Binding OpenAiChatCommand}">
+                        <TextBlock Text="Hanokatra ny resaka IA" Foreground="#FFFFFF" />
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Données -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#355C4A" />
+                        <TextBlock Text="Angona eo an-toerana" FontSize="16"
+                                   FontWeight="SemiBold" Foreground="#24312F"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="#5E6B66" FontSize="13"
+                               Text="Ny historique, ny marques et ny resaka IA dia mijanona ao amin'ny ordinatera. Tsy andefasana any ivelany afa-tsy ny fanontaniana IA." />
+                    <Button Classes="ghost" HorizontalAlignment="Left"
+                            Command="{Binding GoHistoryCommand}">
+                        <TextBlock Text="Hijery ny historique" Foreground="#24312F" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

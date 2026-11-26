@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace BaibolyDesktop.Views;
+namespace BaibolyDesktop.Views.Dialogs;
 
 /// <summary>
 /// Modal d'appairage : carré réservé au QR code (pas encore généré, aucune

@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using BaibolyDesktop.ViewModels;
 
-namespace BaibolyDesktop.Views;
+namespace BaibolyDesktop.Views.Projection;
 
 public partial class ProjectionWindow : Window
 {
@@ -21,7 +21,7 @@ public partial class ProjectionWindow : Window
     {
         base.OnOpened(e);
 
-        // Plein écran sur le 2ᵉ écran quand il y en a un ; sinon l'écran
+        // Plein écran sur le 2e écran quand il y en a un ; sinon l'écran
         // principal (l'utilisateur pourra dézoomer / F11 comme sur le mobile).
         // TODO.md : vérifier le comportement avec des densités d'écran différentes
         // (les écrans secondaires de paroisse ont souvent un scaling exotique).

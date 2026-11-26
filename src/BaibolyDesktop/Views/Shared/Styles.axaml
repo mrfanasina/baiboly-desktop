@@ -1,0 +1,303 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="22,20" />
+            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 4 16 0 #0D264653" />
+        </Style>
+        <Style Selector="Border.softcard">
+            <Setter Property="Background" Value="#F1F5F2" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="22,20" />
+            <Setter Property="BorderBrush" Value="#DCE5DE" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+            <Setter Property="Foreground" Value="#f8a14b" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#f8a14b" />
+        </Style>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#6E7B75" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#14355C4A" />
+        </Style>
+        <Style Selector="Button.nav.active /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E1EEE6" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="#E1EEE6" />
+        </Style>
+        <Style Selector="Path.navIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="Stroke" Value="#6E7B75" />
+            <Setter Property="StrokeThickness" Value="1.7" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.nav.active Path.navIcon">
+            <Setter Property="Stroke" Value="#c09252" />
+        </Style>
+        <Style Selector="Button.nav.active TextBlock.navLabel">
+            <Setter Property="Foreground" Value="#c09252" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.navMark">
+            <Setter Property="Width" Value="3" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="0,3,3,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Button.nav.active Border.navMark">
+            <Setter Property="Background" Value="#c09252" />
+        </Style>
+        <Style Selector="StackPanel.navContent">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock.navSection">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="LetterSpacing" Value="1.2" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#c09252" />
+            <Setter Property="Opacity" Value="0.8" />
+            <Setter Property="Margin" Value="12,14,12,6" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#f8a14b" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#f8a14b" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#f8a14b" />
+            <Setter Property="Foreground" Value="#3A2A16" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="BorderBrush" Value="#DED7C7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="Button.chip">
+            <Setter Property="Background" Value="#FBEDDD" />
+            <Setter Property="Foreground" Value="#7A4E1D" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <!-- Panneaux de l'accueil (maquette native) -->
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="#FBFCFE" />
+            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BoxShadow" Value="0 3 14 0 #0B264653" />
+        </Style>
+        <Style Selector="Border.ph">
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="Background" Value="#E6F7FAFC" />
+            <Setter Property="CornerRadius" Value="13,13,0,0" />
+            <Setter Property="BorderBrush" Value="#E3EAEF" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="TextBlock.ph">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#5c5435" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.row">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Foreground" Value="#2C3A36" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <!-- Sidebar : verre translucide posé sur le fond de l'application -->
+        <Style Selector="Border#Sidebar">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="BorderBrush" Value="rgb(241, 248, 233)" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+            <Setter Property="BoxShadow" Value="0 8 28 0 #26000000" />
+            <Setter Property="Transitions">
+                <Setter.Value>
+                    <Transitions>
+                        <DoubleTransition Property="Width" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#E8F8FBF6" Offset="0" />
+                        <GradientStop Color="#D6F0F5EF" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Sidebar.open">
+            <Setter Property="Width" Value="236" />
+        </Style>
+        <Style Selector="TextBlock.navLabel">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+        <Style Selector="Border#Sidebar.open TextBlock.navLabel">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border#Sidebar.open TextBlock.navSection">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Button.result">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="BorderBrush" Value="#E2DCCE" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBox.search">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#24312F" />
+        </Style>
+        <!-- Entrée du menu contextuel d'un verset (Adikaina / IA / …) -->
+        <Style Selector="Button.menu">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="FlyoutPresenter">
+            <Setter Property="Background" Value="#FBFCFE" />
+            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <!-- Carte de livre : fond teinté depuis bible_sections.color -->
+        <Style Selector="Button.bookcard">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <!-- Pavnum Fihirana (même disposition 3x4 que le mobile) -->
+        <Style Selector="Button.numpad">
+            <Setter Property="Height" Value="52" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="#EFECE3" />
+            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.numpad.primary">
+            <Setter Property="Background" Value="#264653" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <!-- Icônes vectorielles (VectorDrawable Android) -->
+        <!-- Champs de saisie et listes -->
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#24312F" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="#5c5835" />
+        </Style>
+        <Style Selector="Path.icon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- Un peu plus d'air quand la sidebar est ouverte -->
+        <Style Selector="Border#Sidebar.open Button.nav">
+            <Setter Property="Height" Value="42" />
+        </Style>
+
+        <!-- Bouton logo : centré en mode réduit, aligné avec les icônes en mode ouvert -->
+        <Style Selector="Button#LogoButton">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    
+        <!-- Infobulles à droite de la sidebar -->
+        <Style Selector="Button.nav">
+            <Setter Property="ToolTip.Placement" Value="Right" />
+            <Setter Property="ToolTip.HorizontalOffset" Value="10" />
+        </Style>
+
+        <!-- Séparateurs : plus larges en mode fermé -->
+        <Style Selector="Border#Sidebar:not(.open) Border.sep">
+            <Setter Property="Margin" Value="8,12" />
+        </Style>
+
+        <!-- Bloc d'état : juste un point en mode fermé -->
+        <Style Selector="Border#Sidebar:not(.open) Border.statusBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="0,10" />
+        </Style>
+</Styles>

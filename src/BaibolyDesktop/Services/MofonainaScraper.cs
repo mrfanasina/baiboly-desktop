@@ -26,30 +26,36 @@ public class MofonainaScraper
         if (content is null) return data;
 
         // =========================
-        // 📅 DATE
+        // DATE
         // =========================
         var dateEl = content.QuerySelector("h5");
         if (dateEl is not null) data.Date = Text(dateEl);
 
         // =========================
-        // 🔥 TITRE
+        // TITRE
         // =========================
         var titleEl = content.QuerySelector("h2");
         if (titleEl is not null) data.Title = Text(titleEl);
 
         // =========================
-        // 🔥 LITURGIE ("Sal.117 / Hira 357 / Vavaka / …")
+        // LITURGIE ("Sal.117 / Hira 357 / Vavaka / …")
         // =========================
         var liturgyEl = content.QuerySelector("p em");
         if (liturgyEl is not null)
         {
             var parts = Text(liturgyEl).Split('/');
 
-            // 📖 Lecture 1
+            // Étapes telles qu'affichées par le site, pour l'aperçu de l'accueil.
+            data.Liturgy = parts
+                .Select(p => Regex.Replace(p, @"\s+", " ").Trim())
+                .Where(p => p.Length > 0)
+                .ToList();
+
+            // Lecture 1
             if (parts.Length > 0)
                 data.BibleReading1 = SafeReading(parts[0]);
 
-            // 🎵 Chants : toute partie qui contient un numéro de chant.
+            // Chants : toute partie qui contient un numéro de chant.
             // Le nombre de parties varie selon les jours, on ne fige donc
             // aucun index : Song1 = 1re chanson trouvée, Song2 = la dernière.
             var songs = new List<Song>();
@@ -66,7 +72,7 @@ public class MofonainaScraper
         }
 
         // =========================
-        // 🔥 TEXTE BIBLIQUE (div.soratra-masina)
+        // TEXTE BIBLIQUE (div.soratra-masina)
         // =========================
         var bibleBlock = content.QuerySelector("div.soratra-masina");
         if (bibleBlock is not null)
@@ -76,10 +82,21 @@ public class MofonainaScraper
 
             // On garde le HTML biblique, comme le mobile.
             data.BibleText = bibleBlock.InnerHtml;
+
+            // Texte lisible du passage (utilisé par la page Mofonaina).
+            data.ReadingParagraphs = bibleBlock.QuerySelectorAll("p")
+                .Select(p => Text(p))
+                .Where(t => t.Length > 0)
+                .ToList();
+            if (data.ReadingParagraphs.Count == 0)
+            {
+                var plain = Text(bibleBlock);
+                if (plain.Length > 0) data.ReadingParagraphs.Add(plain);
+            }
         }
 
         // =========================
-        // 🔥 RÉFLEXION + QUESTION (div.mb-3)
+        // RÉFLEXION + QUESTION (div.mb-3)
         // =========================
         var reflectionBlock = content.QuerySelector("div.mb-3");
         if (reflectionBlock is not null)
@@ -127,7 +144,9 @@ public class MofonainaScraper
                 currentSection.Paragraphs.Add(text);
             }
 
-            data.Title = mainTitle;
+            // Le h2 de l'article reste le vrai titre. Le premier bloc en gras
+            // ne sert que de repli quand la page n'a pas de h2 lisible.
+            if (string.IsNullOrWhiteSpace(data.Title)) data.Title = mainTitle;
             data.Sections = sections;
             data.Author = author;
         }
@@ -136,7 +155,7 @@ public class MofonainaScraper
     }
 
     // =========================
-    // 🔧 SAFE PARSERS
+    // SAFE PARSERS
     // =========================
 
     private static BibleRefParser.ParsedRef? SafeReading(string? text)
@@ -180,7 +199,7 @@ public class MofonainaScraper
     }
 
     // =========================
-    // 🎵 SONGPARSER (portage)
+    // SONGPARSER (portage)
     // =========================
 
     private static readonly Regex NumberPattern = new(@"(\d+)", RegexOptions.Compiled);
@@ -218,7 +237,7 @@ public class MofonainaScraper
     }
 
     // =========================
-    // 🔧 TEXTE
+    // TEXTE
     // =========================
 
     /// <summary>Équivalent de jsoup Element.text() : espaces normalisés.</summary>

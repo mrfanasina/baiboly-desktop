@@ -31,3 +31,5 @@ appsettings.Development.json
 
 # User data and local databases
 **/data/baiboly_marks.db
+
+.freebuff

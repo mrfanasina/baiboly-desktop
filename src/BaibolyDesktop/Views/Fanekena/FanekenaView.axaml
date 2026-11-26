@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Fanekena.FanekenaView">
+            <!-- ===== FANEKENA ===== -->
+            <Grid Margin="12">
+
+                <!-- Liste des fanekem-pinoana -->
+                <Grid IsVisible="{Binding Fanekena.IsList}" RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" Margin="4,0,4,10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="FANEKENA" Classes="section" />
+                            <TextBlock Text="Fanekem-pinoana" FontSize="26"
+                                       FontWeight="Bold" Foreground="#24312F" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding Fanekena.Status}"
+                                   Classes="muted" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding Fanekena.Creeds}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Classes="result" Padding="12,10" Margin="0,0,0,6"
+                                            Command="{Binding $parent[Window].DataContext.Fanekena.OpenCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="44,*,Auto">
+                                            <Border Width="38" Height="38" CornerRadius="19"
+                                                    Background="#EFECE3" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Badge}" FontWeight="Bold"
+                                                           Foreground="#3F51B5"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0,8,0" Spacing="2">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold"
+                                                           Foreground="#24312F" />
+                                                <TextBlock Text="{Binding Preview}" Classes="muted"
+                                                           FontSize="12" MaxLines="2"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Path Grid.Column="2" Classes="icon"
+                                                  Data="{StaticResource IcoChevronRight}"
+                                                  Fill="Transparent" Stroke="#CFC8BA" StrokeThickness="2" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Lecture d'un fanekena -->
+                <Grid IsVisible="{Binding Fanekena.IsCreed}" RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="4,0,4,10">
+                        <Button Classes="ghost" Command="{Binding Fanekena.CloseCommand}"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                                <TextBlock Text="Fanekena" Foreground="#24312F" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="1"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="FANEKENA" Classes="section" />
+                            <TextBlock Text="{Binding Fanekena.Selected.DisplayName}" FontSize="26"
+                                       FontWeight="Bold" Foreground="#24312F" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="ghost" Margin="0,0,6,0"
+                                Command="{Binding Fanekena.PreviousCommand}"
+                                ToolTip.Tip="Fanekena teo aloha">
+                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                        </Button>
+                        <Button Grid.Column="3" Classes="ghost" Margin="0,0,6,0"
+                                Command="{Binding Fanekena.NextCommand}"
+                                ToolTip.Tip="Fanekena manaraka">
+                            <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                  Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                        </Button>
+                        <Button Grid.Column="4" Classes="primary" Click="OnCopyCreedClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="#FFFFFF" />
+                                <TextBlock Text="Adikaina" Foreground="#FFFFFF"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1">
+                        <Border Classes="card" Padding="28" Margin="0,0,0,8">
+                            <SelectableTextBlock Text="{Binding Fanekena.Selected.Text}"
+                                                 TextWrapping="Wrap"
+                                                 TextAlignment="Justify"
+                                                 FontSize="22"
+                                                 LineHeight="39"
+                                                 Foreground="#24312F"
+                                                 FontFamily="Georgia, Liberation Serif, serif" />
+                        </Border>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+</UserControl>

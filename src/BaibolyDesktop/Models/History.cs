@@ -7,4 +7,9 @@ public class History
     public string Reading { get; set; } = "";
     public long Timestamp { get; set; }
     public string Type { get; set; } = "";
+
+    public string WhenLabel => Timestamp <= 0
+        ? ""
+        : DateTimeOffset.FromUnixTimeMilliseconds(Timestamp)
+            .ToLocalTime().ToString("dd/MM/yyyy - HH:mm");
 }

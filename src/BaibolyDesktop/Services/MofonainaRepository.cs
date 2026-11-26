@@ -153,7 +153,7 @@ public class MofonainaRepository
         string url,
         CancellationToken cancellationToken)
     {
-        // 🌐 1. Page d'accueil → lien de la méditation du jour
+        // 1. Page d'accueil → lien de la méditation du jour
         var homeHtml = await Http.GetStringAsync(url, cancellationToken);
         var homeDoc = _parser.ParseDocument(homeHtml);
 
@@ -167,7 +167,7 @@ public class MofonainaRepository
 
         var articleUrl = new Uri(new Uri(url), href);
 
-        // 🌐 2. Page article
+        // 2. Page article
         var articleHtml = await Http.GetStringAsync(articleUrl, cancellationToken);
         return (articleHtml, ExtractDate(articleHtml));
     }

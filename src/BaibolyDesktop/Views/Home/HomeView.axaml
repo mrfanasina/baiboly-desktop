@@ -1,0 +1,432 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Home.HomeView">
+            <!-- ===== ACCUEIL ===== -->
+            <Grid ClipToBounds="True">
+                <!-- Fond décoratif flouté : pétrole + caramel -->
+                <Ellipse Width="420" Height="420" Fill="#E9A15B" Opacity="0.20"
+                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-210,-140,0" IsHitTestVisible="False">
+                    <Ellipse.Effect>
+                        <BlurEffect Radius="110" />
+                    </Ellipse.Effect>
+                </Ellipse>
+                <Ellipse Width="460" Height="460" Fill="#264653" Opacity="0.13"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                         Margin="-220,0,0,-260" IsHitTestVisible="False">
+                    <Ellipse.Effect>
+                        <BlurEffect Radius="120" />
+                    </Ellipse.Effect>
+                </Ellipse>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
+                <StackPanel Margin="14,16,16,12" Spacing="14">
+
+                    <!-- En-tête : date, thème, andininy + recherche -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding MonthLabel}" FontSize="13" Foreground="#5F6E68" />
+                            <TextBlock Text="{Binding MonthTheme}" FontSize="22" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" Foreground="#355C4A" />
+                            <TextBlock Text="{Binding MemoryVerse, StringFormat='Andininy tsara tao an-tsaina : {0}'}"
+                                       FontSize="14" Foreground="#5F6E68" />
+                        </StackPanel>
+
+                        <Border Grid.Column="1" Classes="panel" Padding="6,2"
+                                VerticalAlignment="Top" Margin="12,0,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icon" Data="{StaticResource IcoSearch}" Fill="#8A8578" />
+                                <TextBox Text="{Binding SearchQuery}"
+                                         Watermark="Karohy na ref. (Lev 5:1-6)"
+                                         Background="Transparent" BorderThickness="0"
+                                         Width="180" FontSize="13" KeyDown="OnSearchKeyDown" />
+                                <TextBlock Text="Ctrl+K" FontSize="11" Foreground="#8A8578"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Bannière discrète (mofonaina indisponible, etc.) -->
+                    <Border Background="#FBEDDD" CornerRadius="8" Padding="6,6,12,6"
+                            IsVisible="{Binding MofonainaPage.HasStatus}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Path Classes="icon" Data="{StaticResource IcoRefresh}" Fill="#7A4E1D" />
+                            <TextBlock Grid.Column="1" Text="{Binding MofonainaPage.Status}"
+                                       FontSize="12" Foreground="#7A4E1D" Margin="8,0,0,0"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button Grid.Column="2" Classes="ghost" Padding="6,2"
+                                    Margin="8,0,0,0" Command="{Binding GoMofonainaCommand}">
+                                <TextBlock Text="Avereno" FontSize="12" Foreground="#7A4E1D"
+                                           VerticalAlignment="Center" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- ===== APERÇU MOFONAINA (pleine largeur, maquette) ===== -->
+                    <Border Classes="card" Padding="0" ClipToBounds="True">
+                        <Grid RowDefinitions="Auto,Auto">
+
+                            <!-- En-tête illustré : "Mofonaina anio" -->
+                            <Grid Grid.Row="0" Height="150" ClipToBounds="True">
+                                <Image Stretch="UniformToFill"
+                                       Source="avares://BaibolyDesktop/images/4256913a0eb35c3af116d4a82e894237.jpg" />
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                            <GradientStop Color="#F5FFFFFF" Offset="0" />
+                                            <GradientStop Color="#E8FFFFFF" Offset="0.55" />
+                                            <GradientStop Color="#00FFFFFF" Offset="0.95" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+
+                                <StackPanel Margin="20,16" Spacing="5"
+                                            VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="Mofonaina anio" FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#A9702F"
+                                                   VerticalAlignment="Center" />
+                                        <Border Background="#DDEBE2" CornerRadius="99"
+                                                Padding="8,2">
+                                        </Border>
+                                        <Button Classes="ghost" Padding="5"
+                                                BorderThickness="0" Margin="2,0,0,0"
+                                                ToolTip.Tip="Avereno ny mofonaina"
+                                                Command="{Binding MofonainaPage.RefreshCommand}">
+                                            <Path Classes="icon"
+                                                  Data="{StaticResource IcoRefresh}"
+                                                  Fill="#24312F" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding MofonainaPage.Title}"
+                                               FontSize="25" FontWeight="SemiBold"
+                                               Foreground="#355C4A" TextWrapping="Wrap"
+                                               MaxWidth="640" HorizontalAlignment="Left" />
+                                    <TextBlock Text="{Binding MofonainaPage.Date}"
+                                               FontSize="15" Foreground="#8A5A24"
+                                               TextWrapping="Wrap" />
+
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Étapes de la liturgie : lecture, hira, vavaka… -->
+                            <Border Grid.Row="1" Background="#FFFFFF" Padding="18,16">
+                            <StackPanel Spacing="12">
+
+                                <TextBlock Text="{Binding MofonainaPage.Status}"
+                                           FontSize="12" Foreground="#A9702F"
+                                           TextWrapping="Wrap"
+                                           IsVisible="{Binding MofonainaPage.HasStatus}" />
+
+                                <!-- Les 4 accès, dans l'ordre de la liturgie. -->
+                                <WrapPanel>
+
+                                    <!-- 1. Fitarihana : le livre s'ouvre dans la Baiboly -->
+                                    <Button Classes="row" Padding="0" Width="250"
+                                            Margin="0,0,8,8"
+                                            Command="{Binding MofonainaPage.OpenReadingCommand}"
+                                            IsVisible="{Binding MofonainaPage.HasReading}"
+                                            ToolTip.Tip="Sokafy ao amin'ny Baiboly">
+                                        <Border Background="#E7EDEC" CornerRadius="10"
+                                                Padding="12,10" HorizontalAlignment="Stretch">
+                                            <StackPanel Spacing="3">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Path Classes="icon" Data="{StaticResource IcoBook}"
+                                                          Fill="#264653" />
+                                                    <TextBlock Text="FITARIHANA" Classes="section"
+                                                               Foreground="#5B7C6E" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MofonainaPage.ReadingReference}"
+                                                           FontSize="20" FontWeight="Bold"
+                                                           Foreground="#264653"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- 2. Premier chant -->
+                                    <Button Classes="row" Padding="0" Width="250"
+                                            Margin="0,0,8,8"
+                                            Command="{Binding MofonainaPage.Song1.Command}"
+                                            IsVisible="{Binding MofonainaPage.HasSong1}"
+                                            ToolTip.Tip="Sokafy ao amin'ny Fihirana">
+                                        <Border Background="#FBEDDD" CornerRadius="10"
+                                                Padding="12,10" HorizontalAlignment="Stretch">
+                                            <StackPanel Spacing="3">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Path Classes="icon" Data="{StaticResource IcoMusic}"
+                                                          Fill="#A9702F" />
+                                                    <TextBlock Text="HIRA 1" Classes="section"
+                                                               Foreground="#A9702F" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MofonainaPage.Song1.Label}"
+                                                           FontSize="20" FontWeight="Bold"
+                                                           Foreground="#A9702F"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- 3. Mofonaina -->
+                                    <Button Classes="row" Padding="0" Width="250"
+                                            Margin="0,0,8,8"
+                                            Command="{Binding MofonainaPage.OpenPageCommand}"
+                                            ToolTip.Tip="Sokafy ny mofonaina">
+                                        <Border Background="#F1F5F2" CornerRadius="10"
+                                                Padding="12,10" HorizontalAlignment="Stretch">
+                                            <StackPanel Spacing="3">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Path Classes="icon" Data="{StaticResource IcoCreed}"
+                                                          Fill="#355C4A" />
+                                                    <TextBlock Text="MOFONAINA" Classes="section"
+                                                               Foreground="#C47A2C" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MofonainaPage.VerseOfDayReference}"
+                                                           FontSize="18" FontWeight="Bold"
+                                                           Foreground="#355C4A"
+                                                           MaxLines="1"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- 4. Deuxième chant -->
+                                    <Button Classes="row" Padding="0" Width="250"
+                                            Margin="0,0,8,8"
+                                            Command="{Binding MofonainaPage.Song2.Command}"
+                                            IsVisible="{Binding MofonainaPage.HasSong2}"
+                                            ToolTip.Tip="Sokafy ao amin'ny Fihirana">
+                                        <Border Background="#FBEDDD" CornerRadius="10"
+                                                Padding="12,10" HorizontalAlignment="Stretch">
+                                            <StackPanel Spacing="3">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Path Classes="icon" Data="{StaticResource IcoMusic}"
+                                                          Fill="#A9702F" />
+                                                    <TextBlock Text="HIRA 2" Classes="section"
+                                                               Foreground="#A9702F" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MofonainaPage.Song2.Label}"
+                                                           FontSize="20" FontWeight="Bold"
+                                                           Foreground="#A9702F"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+                                </WrapPanel>
+
+                                <TextBlock Text="Tsy mbola nisy votoaty. Tsindrio Havaozina."
+                                           Classes="muted" TextWrapping="Wrap"
+                                           IsVisible="{Binding !MofonainaPage.HasContent}" />
+
+                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                    <Button Classes="primary"
+                                            Command="{Binding GoMofonainaCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icon" Data="{StaticResource IcoBook}"
+                                                  Fill="#FFFFFF" />
+                                            <TextBlock Text="Sokafy ny mofonaina"
+                                                       Foreground="#FFFFFF"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="ghost" Margin="8,0,0,0"
+                                            Command="{Binding ProjectMofonainaReadingCommand}"
+                                            IsVisible="{Binding MofonainaPage.HasReading}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icon"
+                                                  Data="{StaticResource IcoProjection}"
+                                                  Fill="#24312F" />
+                                            <TextBlock Text="Haseho" Foreground="#24312F"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Grid.Column="2"
+                                               Text="Nalaina tamin'ny fjkm.mg"
+                                               FontSize="12" Foreground="#8A8578"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Deux colonnes de panneaux -->
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,6,0">
+
+                            <!-- Vakiteny anio (carte illustrée, maquette) -->
+                            <Border Classes="card" Padding="0" ClipToBounds="True"
+                                    Height="216">
+                                <Grid>
+                                    <Image Stretch="UniformToFill"
+                                           Source="avares://BaibolyDesktop/images/7edd15bbdb32595212f524181ef203a6.jpg" />
+                                    <Border>
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                <GradientStop Color="#26000000" Offset="0" />
+                                                <GradientStop Color="#CC0B1417" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <StackPanel Margin="18,16" Spacing="5"
+                                                VerticalAlignment="Bottom">
+                                        <TextBlock Text="VAKITENY ANIO" FontSize="11"
+                                                   FontWeight="Bold" LetterSpacing="0.8"
+                                                   Foreground="#D9EBE4" />
+                                        <TextBlock Text="{Binding DailyReference}" FontSize="28"
+                                                   FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                        <TextBlock Text="{Binding DailyPreview}" FontSize="15"
+                                                   Foreground="#E6EEF0" TextWrapping="Wrap"
+                                                   MaxHeight="48" MaxLines="3" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6"
+                                                    Margin="0,4,0,0">
+                                            <Button Classes="primary" Padding="10,6"
+                                                    Command="{Binding OpenDailyReadingCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Path Classes="icon" Data="{StaticResource IcoBook}" Fill="#FFFFFF" />
+                                                    <TextBlock Text="Sokafy" Foreground="#FFFFFF"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Classes="ghost" Padding="10,6"
+                                                    Background="#33FFFFFF" BorderBrush="#99FFFFFF"
+                                                    Command="{Binding ProjectDailyReadingCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="#FFFFFF" />
+                                                    <TextBlock Text="Haseho" Foreground="#FFFFFF"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Perikopa (carte illustrée, maquette) -->
+                            <Border Classes="card" Padding="0" ClipToBounds="True">
+                                <Grid>
+                                    <Image Stretch="UniformToFill"
+                                           Source="avares://BaibolyDesktop/images/5191943ef58077b89d092c8b024cb904.jpg"
+                                           MaxHeight="230" MinHeight="170" />
+                                    <Border Background="#D9FFFFFF" />
+                                    <StackPanel Margin="16,14" Spacing="8">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Path Classes="icon" Data="{StaticResource IcoBook}"
+                                                  Fill="#355C4A" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="PERIKOPA"
+                                                       Classes="section" Margin="8,0,0,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding PerikopaDetail}"
+                                                       FontSize="12" Foreground="#6E7B75"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding PerikopaName}" FontSize="18"
+                                                   FontWeight="SemiBold" Foreground="#24312F"
+                                                   TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding PerikopaReadings}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Classes="chip"
+                                                            Background="#F2FFFFFF"
+                                                            BorderBrush="#CCFFFFFF"
+                                                            BorderThickness="1"
+                                                            Command="{Binding $parent[Window].DataContext.OpenReferenceCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="{Binding}"
+                                                                   Foreground="#7A4E1D" />
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="12" Margin="6,0,0,0">
+
+                            <!-- Novakiana farany -->
+                            <Border Classes="panel" IsVisible="{Binding HasHistory}"
+                                    ClipToBounds="True">
+                                <StackPanel>
+                                    <Grid Height="64" ClipToBounds="True">
+                                        <Image Stretch="UniformToFill"
+                                               Source="avares://BaibolyDesktop/images/6fb0d73cf23243aef30018ee562f7535.jpg" />
+                                        <Border Background="#E0FFFFFF" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6"
+                                                    Margin="14,0" VerticalAlignment="Center">
+                                            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#355C4A" />
+                                            <TextBlock Text="Novakiana farany" Classes="ph" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding RecentHistory}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Classes="row"
+                                                        Command="{Binding $parent[Window].DataContext.OpenHistoryCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                                              Fill="Transparent" Stroke="#8A8578" StrokeThickness="2" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Reading}"
+                                                                   FontSize="15" Foreground="#2C3A36"
+                                                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Mofonaina teo aloha -->
+                            <Border Classes="panel"
+                                    IsVisible="{Binding MofonainaPage.HasArchive}"
+                                    ClipToBounds="True">
+                                <StackPanel>
+                                    <Grid Height="64" ClipToBounds="True">
+                                        <Image Stretch="UniformToFill"
+                                               Source="avares://BaibolyDesktop/images/7e1045eba3c6832b4afa7dd9c9c8dc5f.jpg" />
+                                        <Border Background="#E0FFFFFF" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6"
+                                                    Margin="14,0" VerticalAlignment="Center">
+                                            <Path Classes="icon" Data="{StaticResource IcoCalendar}" Fill="#355C4A" />
+                                            <TextBlock Text="Mofonaina teo aloha" Classes="ph" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding MofonainaPage.Archive}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Classes="row"
+                                                        Command="{Binding $parent[Window].DataContext.OpenMofonainaDayCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <TextBlock Text="{Binding Label}" FontSize="13"
+                                                                   Foreground="#6E7B75" MinWidth="48" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                                                   FontSize="15" Foreground="#2C3A36"
+                                                                   TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+</UserControl>

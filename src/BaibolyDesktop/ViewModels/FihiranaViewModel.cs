@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using BaibolyDesktop.Data;
 using BaibolyDesktop.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +14,8 @@ namespace BaibolyDesktop.ViewModels;
 /// <summary>
 /// Portage de FihiranaFragment / SongListActivity / SongDetailActivity :
 /// catégories, saisie du numéro, liste avec recherche, puis le hira
-/// lui-même (couplets + refrain). La lecture audio (PlaybackService) et le
-/// solfège restent à porter.
+/// lui-même (couplets + refrain), avec ouverture de sa partition solfa dans
+/// une fenêtre séparée. La lecture audio (PlaybackService) reste à porter.
 /// </summary>
 public partial class FihiranaViewModel : ObservableObject
 {
@@ -33,6 +34,23 @@ public partial class FihiranaViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<SongVerse> _verses = new();
     [ObservableProperty] private string _authors = "";
     [ObservableProperty] private int _songIndex = -1;
+
+    // ===== Solfa (partition importée dans song_solfa) =====
+    [ObservableProperty] private SolfaSheet? _solfa;
+    [ObservableProperty] private bool _hasSolfa;
+
+    // ===== Confort de lecture (boutons A- / A+) =====
+    [ObservableProperty] private double _songFontSize = 30;
+    [ObservableProperty] private double _songLineHeight = 50;
+
+    partial void OnSongFontSizeChanged(double value) =>
+        SongLineHeight = Math.Round(value * 1.65, 1);
+
+    [RelayCommand]
+    private void IncreaseFont() => SongFontSize = Math.Min(60, SongFontSize + 2);
+
+    [RelayCommand]
+    private void DecreaseFont() => SongFontSize = Math.Max(16, SongFontSize - 2);
 
     public bool IsList => SelectedSong is null;
     public bool IsSong => SelectedSong is not null;
@@ -219,6 +237,8 @@ public partial class FihiranaViewModel : ObservableObject
             SelectedSong = song;
             Verses = new ObservableCollection<SongVerse>(_db.GetSongVerses(song.Id));
             Authors = string.Join(", ", _db.GetSongAuthors(song.Id));
+            Solfa = _db.GetSolfa(song.Id);
+            HasSolfa = Solfa is not null && Solfa.Lines.Count > 0;
             SongIndex = _allSongs.FindIndex(s => s.Id == song.Id);
             Status = "";
         }
@@ -228,12 +248,63 @@ public partial class FihiranaViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Détecte un libellé de hira dans un texte libre ("FFPM 790",
+    /// "Hira 140: 1", "Antema 5"…) et l'ouvre. Utilisé par le détecteur
+    /// central de MainViewModel (accueil, mofonaina, recherche).
+    /// </summary>
+    public bool TryOpenLabel(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label)) return false;
+
+        var match = SongLabelPattern.Match(label);
+        if (!match.Success) return false;
+
+        var category = match.Groups[1].Value.ToUpperInvariant();
+        if (category == "HIRA") category = "FFPM";
+        if (!int.TryParse(match.Groups[2].Value, out var number)) return false;
+        return OpenByNumber(category, number);
+    }
+
+    private static readonly Regex SongLabelPattern = new(
+        @"\b(ffpm|ff|antema|tsanta|safif|hira)\b[^\d]*(\d+)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>Ouvre un hira par catégorie + numéro, depuis n'importe où.</summary>
+    public bool OpenByNumber(string category, int number)
+    {
+        EnsureLoaded();
+
+        var target = (category ?? "").Trim().ToUpperInvariant();
+        if (!Categories.Contains(target))
+            target = SelectedCategory;
+        if (target.Length == 0) return false;
+
+        if (!string.Equals(SelectedCategory, target, StringComparison.Ordinal))
+        {
+            SelectedCategory = target;
+            LoadCategory(target);
+        }
+
+        var song = _allSongs.FirstOrDefault(s => s.Number == number);
+        if (song is null)
+        {
+            Status = $"Tsy hita ny hira {target} {number}.";
+            return false;
+        }
+
+        OpenSong(song);
+        return true;
+    }
+
     [RelayCommand]
     private void CloseSong()
     {
         SelectedSong = null;
         Verses = new ObservableCollection<SongVerse>();
         Authors = "";
+        Solfa = null;
+        HasSolfa = false;
         SongIndex = -1;
     }
 

@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Search.SearchView">
+            <!-- ===== RECHERCHE ===== -->
+            <Grid Margin="14" RowDefinitions="Auto,Auto,*"
+                  MaxWidth="1000">
+                <StackPanel Spacing="4" Margin="0,0,0,14">
+                    <TextBlock Text="FIKAROHANA" Classes="section" />
+                    <TextBlock Text="Teny, référence (Lev 5:1-6, Sal 1) na hira (FFPM 790) — Enter dia manokatra avy hatrany"
+                               Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+                    <TextBox Classes="search" Text="{Binding SearchQuery}"
+                             Watermark="Ohatra : fitiavana, Lev 5:1-6, FFPM 790…"
+                             KeyDown="OnSearchKeyDown" />
+                    <Button Grid.Column="1" Classes="primary"
+                            Command="{Binding OpenDetectedOrSearchCommand}" Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Path Classes="icon" Data="{StaticResource IcoSearch}" Fill="#FFFFFF" />
+                            <TextBlock Text="Hikaroka" Foreground="#FFFFFF"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="2" RowDefinitions="Auto,*">
+                    <TextBlock Text="{Binding SearchStatus}" Classes="muted" Margin="0,0,0,8" />
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding SearchResults}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Classes="result"
+                                            Command="{Binding $parent[Window].DataContext.OpenReferenceCommand}"
+                                            CommandParameter="{Binding Reference}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Reference}" FontWeight="Bold"
+                                                       Foreground="#264653" />
+                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
+                                                       Foreground="#24312F" FontSize="17" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+</UserControl>

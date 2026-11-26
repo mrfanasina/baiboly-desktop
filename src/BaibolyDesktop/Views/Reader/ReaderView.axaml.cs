@@ -1,25 +1,33 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BaibolyDesktop.Models;
 using BaibolyDesktop.ViewModels;
 using Path = Avalonia.Controls.Shapes.Path;
 
-namespace BaibolyDesktop.Views;
+namespace BaibolyDesktop.Views.Reader;
 
-public partial class MainWindow : Window
+/// <summary>
+/// Lecteur plein écran : paragraphe continu, numéros colorés, appui sur un
+/// verset pour copier / expliquer / surligner / mettre en favori.
+/// </summary>
+public partial class ReaderView : UserControl
 {
     /// <summary>Plages de caractères du paragraphe -> verset, pour le tap.</summary>
     private readonly List<(int Start, int Length, Verse Verse)> _verseRanges = new();
 
-    private ProjectionWindow? _projectionWindow;
+    /// <summary>Runs d'un verset, pour souligner le texte touché.</summary>
+    private readonly Dictionary<int, List<Run>> _verseRuns = new();
+
+    /// <summary>Plusieurs versets peuvent rester soulignés.</summary>
+    private readonly HashSet<int> _underlinedVerses = new();
+
     private MainViewModel? _viewModel;
 
     private static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#C40E5A"));
@@ -36,17 +44,10 @@ public partial class MainWindow : Window
         ("pink", "#F8BBD0")
     };
 
-    public MainWindow()
+    public ReaderView()
     {
         InitializeComponent();
-
         DataContextChanged += (_, _) => AttachViewModel();
-        Opened += async (_, _) =>
-        {
-            if (DataContext is MainViewModel vm)
-                await vm.LoadAsync();
-            RefreshFullscreenText();
-        };
     }
 
     private void AttachViewModel()
@@ -66,7 +67,9 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName is nameof(MainViewModel.ReadingVerses)
             or nameof(MainViewModel.IsReaderFullscreen)
-            or nameof(MainViewModel.FullscreenFontSize))
+            or nameof(MainViewModel.FullscreenFontSize)
+            or nameof(MainViewModel.OneVersePerLine)
+            or nameof(MainViewModel.ShowVerseNumbers))
         {
             RefreshFullscreenText();
         }
@@ -74,8 +77,6 @@ public partial class MainWindow : Window
 
     // =====================================================
     // LECTURE : un seul paragraphe continu, comme le mobile
-    // (numéro de verset en exposant coloré, pas de saut de
-    // ligne par défaut entre les versets).
     // =====================================================
 
     /// <summary>
@@ -87,45 +88,63 @@ public partial class MainWindow : Window
         var inlines = FullscreenText.Inlines;
         if (inlines is null) return;
 
+        ClearUnderlines();
         inlines.Clear();
+        _verseRanges.Clear();
+        _verseRuns.Clear();
 
         if (DataContext is not MainViewModel vm) return;
 
         var marks = vm.GetChapterMarks();
         var fontSize = vm.FullscreenFontSize;
+        var showNumbers = vm.ShowVerseNumbers;
+        var onePerLine = vm.OneVersePerLine;
         var position = 0;
         FullscreenText.FontSize = fontSize;
-        FullscreenText.LineHeight = Math.Round(fontSize * 1.78, 1);
+        FullscreenText.LineHeight = Math.Round(fontSize * (onePerLine ? 1.62 : 1.78), 1);
 
         var first = true;
         foreach (var verse in vm.ReadingVerses)
         {
+            var verseRuns = new List<Run>();
+            Run? titleRun = null;
+
             if (!string.IsNullOrWhiteSpace(verse.Title))
             {
                 var titleText = first ? $"{verse.Title}\n" : $"\n{verse.Title}\n";
-                inlines.Add(new Run(titleText)
+                titleRun = new Run(titleText)
                 {
                     FontSize = Math.Round(fontSize * 0.8, 1),
                     FontStyle = FontStyle.Italic,
                     FontWeight = FontWeight.SemiBold,
                     Foreground = TitleBrush
-                });
+                };
+                inlines.Add(titleRun);
+                verseRuns.Add(titleRun);
                 position += titleText.Length;
             }
 
-            var numberText = $"{verse.Number} ";
+            var numberText = showNumbers ? $"{verse.Number} " : "";
             var rangeStart = position;
             position += numberText.Length;
 
-            inlines.Add(new Run(numberText)
+            if (numberText.Length > 0)
             {
-                FontSize = Math.Round(fontSize * 0.66, 1),
-                FontWeight = FontWeight.Bold,
-                Foreground = NumberBrush
-            });
+                var numberRun = new Run(numberText)
+                {
+                    FontSize = Math.Round(fontSize * 0.66, 1),
+                    FontWeight = FontWeight.Bold,
+                    Foreground = NumberBrush
+                };
+                inlines.Add(numberRun);
+                verseRuns.Add(numberRun);
+            }
 
-            var text = verse.Text.Replace("\n", " ").Replace("\r", "").Trim() + " ";
+            // Un verset par ligne (réglage mobile) ou paragraphe continu.
+            var suffix = onePerLine ? "\n" : " ";
+            var text = verse.Text.Replace("\n", " ").Replace("\r", "").Trim() + suffix;
             var run = new Run(text) { FontSize = fontSize, Foreground = TextBrush };
+            verseRuns.Add(run);
 
             // Surlignage / favori, comme dans le lecteur mobile.
             if (marks.TryGetValue(verse.Number, out var mark))
@@ -144,30 +163,64 @@ public partial class MainWindow : Window
             inlines.Add(run);
             position += text.Length;
             _verseRanges.Add((rangeStart, position - rangeStart, verse));
+            _verseRuns[verse.Number] = verseRuns;
             first = false;
         }
+    }
+
+    // =====================================================
+    // SOULIGNEMENT AU CLIC / TOUCHER
+    // =====================================================
+
+    /// <summary>Ajoute le verset touché aux versets soulignés.</summary>
+    private void UnderlineAt(Point point)
+    {
+        var verse = VerseAt(point);
+        if (verse is null) return;
+        if (!_verseRuns.TryGetValue(verse.Number, out var runs)) return;
+        if (!_underlinedVerses.Add(verse.Number)) return;
+
+        foreach (var run in runs)
+            run.TextDecorations = Avalonia.Media.TextDecorations.Underline;
+    }
+
+    private void ClearUnderlines()
+    {
+        foreach (var number in _underlinedVerses)
+        {
+            if (!_verseRuns.TryGetValue(number, out var runs)) continue;
+            foreach (var run in runs)
+                run.TextDecorations = null;
+        }
+
+        _underlinedVerses.Clear();
+    }
+
+    /// <summary>Retrouve le verset sous une position du texte.</summary>
+    private Verse? VerseAt(Point point)
+    {
+        if (FullscreenText.TextLayout is not { } layout) return null;
+
+        var hit = layout.HitTestPoint(point);
+        if (hit.TextPosition < 0) return null;
+
+        foreach (var range in _verseRanges)
+        {
+            if (hit.TextPosition >= range.Start &&
+                hit.TextPosition < range.Start + range.Length)
+                return range.Verse;
+        }
+
+        return null;
     }
 
     private void OnVersePressed(object? sender, PointerPressedEventArgs e)
     {
         if (DataContext is not MainViewModel vm) return;
-        if (FullscreenText.TextLayout is not { } layout) return;
 
-        var point = e.GetPosition(FullscreenText);
-        var hit = layout.HitTestPoint(point);
-        if (hit.TextPosition < 0) return;
-
-        var position = hit.TextPosition;
-        Verse? verse = null;
-        foreach (var range in _verseRanges)
-        {
-            if (position >= range.Start && position < range.Start + range.Length)
-            {
-                verse = range.Verse;
-                break;
-            }
-        }
-
+        // Le menu flottant et le soulignement apparaissent ensemble.
+        UnderlineAt(e.GetPosition(FullscreenText));
+        var verse = VerseAt(e.GetPosition(FullscreenText));
         if (verse is null) return;
 
         e.Handled = true;
@@ -229,7 +282,7 @@ public partial class MainWindow : Window
         }
 
         // Copier
-        panel.Children.Add(MenuItem("IcoCopy", "Adikaina", () =>
+        panel.Children.Add(MenuItem("IcoCopy", "Adika", () =>
         {
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard is not null)
@@ -241,7 +294,7 @@ public partial class MainWindow : Window
         // Expliquer avec l'IA
         panel.Children.Add(MenuItem("IcoAi", "Fanazavana IA", () =>
         {
-            _ = vm.ExplainVerseAsync(verse);
+            vm.ExplainVerse(verse);
             flyout.Hide();
         }));
 
@@ -313,7 +366,7 @@ public partial class MainWindow : Window
         var isFavorite = vm.IsFavorite(verse);
         panel.Children.Add(MenuItem(
             isFavorite ? "IcoStarFilled" : "IcoStar",
-            isFavorite ? "Esory amin'ny sarobidy" : "Sarobidy",
+            isFavorite ? "Esory amin'ny favoris " : "Tena tiana",
             () =>
             {
                 vm.ToggleFavorite(verse);
@@ -321,96 +374,14 @@ public partial class MainWindow : Window
                 flyout.Hide();
             }));
 
+        // Le fond et la bordure viennent du FlyoutPresenter (Styles.axaml) :
+        // un seul cadre, pas deux fonds superposés.
         return new Border
         {
-            Background = Brushes.White,
-            BorderBrush = new SolidColorBrush(Color.Parse("#E5E7EB")),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(14),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
             Padding = new Thickness(6),
             Child = panel
         };
-    }
-
-    // =====================================================
-    // PROJECTION / DIVERS
-    // =====================================================
-
-    private void OnProjectionClick(object? sender, RoutedEventArgs e)
-    {
-        // Déjà ouverte → on la ramène au premier plan (comportement
-        // attendu sur un PC de projection en salle).
-        if (_projectionWindow is { IsVisible: true })
-        {
-            _projectionWindow.Activate();
-            return;
-        }
-
-        _projectionWindow = new ProjectionWindow(
-            (DataContext as MainViewModel)?.Projection ?? new ProjectionViewModel());
-        _projectionWindow.Show();
-    }
-
-    private void OnSearchKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter || DataContext is not MainViewModel vm) return;
-        vm.SearchCommand.Execute(null);
-        e.Handled = true;
-    }
-
-    private void OnFihiranaSearchKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter || DataContext is not MainViewModel vm) return;
-        vm.Fihirana.SearchCommand.Execute(null);
-        e.Handled = true;
-    }
-
-    private void OnFihiranaNumberKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter || DataContext is not MainViewModel vm) return;
-        vm.Fihirana.OpenNumberCommand.Execute(null);
-        e.Handled = true;
-    }
-
-    // =====================================================
-    // APPAIRAGE (bouton QR de la barre haute)
-    // =====================================================
-
-    private async void OnQrClick(object? sender, RoutedEventArgs e)
-    {
-        var url = (DataContext as MainViewModel)?.PairingUrl ?? "";
-        var dialog = new QrDialog(url);
-        await dialog.ShowDialog(this);
-    }
-
-    // =====================================================
-    // COPIE (Fihirana / Fanekena)
-    // =====================================================
-
-    private async void OnCopySongClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainViewModel vm) return;
-        await CopyAsync(vm.Fihirana.BuildClipboardText());
-        vm.Fihirana.Status = "Voadika";
-    }
-
-    private async void OnCopyCreedClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainViewModel vm) return;
-        await CopyAsync(vm.Fanekena.BuildClipboardText());
-        vm.Status = "Voadika";
-    }
-
-    private async Task CopyAsync(string text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return;
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-        if (clipboard is not null) await clipboard.SetTextAsync(text);
-    }
-
-    /// <summary>La carte Mofonaina de l'accueil ouvre la page complète.</summary>
-    private void OnMofonainaCardPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (DataContext is MainViewModel vm) vm.GoMofonainaCommand.Execute(null);
     }
 }
