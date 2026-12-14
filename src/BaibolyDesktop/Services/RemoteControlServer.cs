@@ -81,7 +81,19 @@ public sealed class RemoteControlServer
             token = _token
         }));
 
-        // 2) Contrôle temps réel.
+        // 2) Petit contrôleur web : ouvrir l'URL de pairing dans un navigateur
+        //    (ordi, tablette) donne des boutons et un saut de diapositive.
+        app.MapGet("/", (HttpContext context) =>
+        {
+            if (context.Request.Query["token"].ToString() != _token)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Results.Text("Token manquant ou invalide.", "text/plain");
+            }
+            return Results.Content(ControllerPage(), "text/html; charset=utf-8");
+        });
+
+        // 3) Contrôle temps réel.
         app.MapGet("/ws", async (HttpContext context) =>
         {
             if (string.IsNullOrEmpty(context.Request.Query["token"]) ||
@@ -139,6 +151,75 @@ public sealed class RemoteControlServer
 
         await app.StartAsync();
     }
+
+    /// <summary>Page HTML autonome : flèches, noir, saut direct (sans réseau externe).</summary>
+    private string ControllerPage() => """
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Baiboly — Contrôle</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #101418; color: #F4EFE4;
+         display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  h1 { font-size: 16px; margin: 0; letter-spacing: .08em; color: #E9A15B; }
+  #pos { font-size: 13px; color: #B4B2A9; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { flex: 1; min-width: 84px; padding: 14px; font-size: 16px; border-radius: 12px;
+           border: 1px solid #3A423F; background: #1B2226; color: #F4EFE4; }
+  button:active { background: #2A3438; }
+  input { flex: 1; padding: 12px; font-size: 16px; border-radius: 12px;
+          border: 1px solid #3A423F; background: #1B2226; color: #F4EFE4; }
+  #state { font-size: 12px; color: #7b8a85; }
+</style>
+</head>
+<body>
+  <h1>BAIBOLY — PROJECTION</h1>
+  <div id="pos">Miandry…</div>
+  <div class="row">
+    <button onclick="send('first')">⏮</button>
+    <button onclick="send('previous')">◀ Teo aloha</button>
+    <button onclick="send('next')">Manaraka ▶</button>
+    <button onclick="send('last')">⏭</button>
+  </div>
+  <div class="row">
+    <input id="n" type="number" min="1" placeholder="Numéro" />
+    <button onclick="jump()">Mankany</button>
+  </div>
+  <div class="row">
+    <button onclick="send('blank')">Mainty</button>
+  </div>
+  <div id="state">Tsy mifandray…</div>
+<script>
+  const token = new URLSearchParams(location.search).get('token') || '';
+  const state = document.getElementById('state');
+  let ws;
+  function connect() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?token=' + encodeURIComponent(token));
+    ws.onopen = () => { state.textContent = 'Mifandray ✓'; };
+    ws.onclose = () => { state.textContent = 'Tsy mifandray — mamerina…'; setTimeout(connect, 1500); };
+    ws.onmessage = (e) => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m && m.position) document.getElementById('pos').textContent = m.position;
+      } catch (_) { }
+    };
+  }
+  function send(action, extra) {
+    if (!ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify(Object.assign({ action: action }, extra || {})));
+  }
+  function jump() {
+    const n = parseInt(document.getElementById('n').value, 10);
+    if (n > 0) send('select', { verse_index: n - 1 });
+  }
+  connect();
+</script>
+</body>
+</html>
+""";
 
     public async Task StopAsync()
     {

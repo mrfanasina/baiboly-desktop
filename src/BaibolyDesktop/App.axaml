@@ -5,6 +5,52 @@
 
     <Application.Resources>
         <ResourceDictionary>
+            <!-- Palette claire / sombre : les vues utilisent ces clés via
+                 {DynamicResource …}, donc le passage en mode nuit est immédiat
+                 sans redémarrer (équivalent du thème nocturne du mobile). -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SurfacePage" Color="#E9EEF3" />
+                    <SolidColorBrush x:Key="SurfaceCard" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="SurfaceSoft" Color="#F1F5F2" />
+                    <SolidColorBrush x:Key="SurfaceChip" Color="#FBEDDD" />
+                    <SolidColorBrush x:Key="SurfaceActive" Color="#E1EEE6" />
+                    <SolidColorBrush x:Key="BorderSoft" Color="#DCE4EA" />
+                    <SolidColorBrush x:Key="BorderSep" Color="#22000000" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#24312F" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#5E6B66" />
+                    <SolidColorBrush x:Key="TextMuted" Color="#8A8578" />
+                    <SolidColorBrush x:Key="TextAccent" Color="#A9702F" />
+                    <SolidColorBrush x:Key="TextAccentGreen" Color="#355C4A" />
+                    <SolidColorBrush x:Key="SurfaceVeil" Color="#A0F2F5F7" />
+                    <SolidColorBrush x:Key="SurfaceVeilThin" Color="#D9F2F5F7" />
+                    <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#E8F8FBF6" Offset="0" />
+                        <GradientStop Color="#D6F0F5EF" Offset="1" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SurfacePage" Color="#121816" />
+                    <SolidColorBrush x:Key="SurfaceCard" Color="#1E2623" />
+                    <SolidColorBrush x:Key="SurfaceSoft" Color="#232C28" />
+                    <SolidColorBrush x:Key="SurfaceChip" Color="#3A2A17" />
+                    <SolidColorBrush x:Key="SurfaceActive" Color="#24352C" />
+                    <SolidColorBrush x:Key="BorderSoft" Color="#37423D" />
+                    <SolidColorBrush x:Key="BorderSep" Color="#33FFFFFF" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#ECF2EF" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#B4C1BB" />
+                    <SolidColorBrush x:Key="TextMuted" Color="#93A09A" />
+                    <SolidColorBrush x:Key="TextAccent" Color="#E8BB7C" />
+                    <SolidColorBrush x:Key="TextAccentGreen" Color="#8FBFA6" />
+                    <SolidColorBrush x:Key="SurfaceVeil" Color="#C0141A18" />
+                    <SolidColorBrush x:Key="SurfaceVeilThin" Color="#E0141A18" />
+                    <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#F2252D2A" Offset="0" />
+                        <GradientStop Color="#F01B2220" Offset="1" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://BaibolyDesktop/Views/Shared/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>

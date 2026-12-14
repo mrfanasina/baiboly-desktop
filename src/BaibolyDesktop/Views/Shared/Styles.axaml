@@ -1,18 +1,18 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCard}" />
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="22,20" />
-            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BoxShadow" Value="0 4 16 0 #0D264653" />
         </Style>
         <Style Selector="Border.softcard">
-            <Setter Property="Background" Value="#F1F5F2" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSoft}" />
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="22,20" />
-            <Setter Property="BorderBrush" Value="#DCE5DE" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="TextBlock.section">
@@ -34,34 +34,34 @@
             <Setter Property="Height" Value="40" />
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="#6E7B75" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#14355C4A" />
         </Style>
         <Style Selector="Button.nav.active /template/ ContentPresenter">
-            <Setter Property="Background" Value="#E1EEE6" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceActive}" />
         </Style>
         <Style Selector="Button.nav.active">
-            <Setter Property="Background" Value="#E1EEE6" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceActive}" />
         </Style>
         <Style Selector="Path.navIcon">
             <Setter Property="Width" Value="20" />
             <Setter Property="Height" Value="20" />
             <Setter Property="Stretch" Value="Uniform" />
             <Setter Property="Fill" Value="Transparent" />
-            <Setter Property="Stroke" Value="#6E7B75" />
+            <Setter Property="Stroke" Value="{DynamicResource TextSecondary}" />
             <Setter Property="StrokeThickness" Value="1.7" />
             <Setter Property="StrokeLineCap" Value="Round" />
             <Setter Property="StrokeJoin" Value="Round" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.nav.active Path.navIcon">
-            <Setter Property="Stroke" Value="#c09252" />
+            <Setter Property="Stroke" Value="{DynamicResource TextAccent}" />
         </Style>
         <Style Selector="Button.nav.active TextBlock.navLabel">
-            <Setter Property="Foreground" Value="#c09252" />
+            <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Border.navMark">
@@ -86,7 +86,7 @@
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="LetterSpacing" Value="1.2" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#c09252" />
+            <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
             <Setter Property="Opacity" Value="0.8" />
             <Setter Property="Margin" Value="12,14,12,6" />
         </Style>
@@ -112,16 +112,16 @@
         </Style>
         <Style Selector="Button.ghost">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#24312F" />
-            <Setter Property="BorderBrush" Value="#DED7C7" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="FontSize" Value="15" />
         </Style>
         <Style Selector="Button.chip">
-            <Setter Property="Background" Value="#FBEDDD" />
-            <Setter Property="Foreground" Value="#7A4E1D" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceChip}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="9,4" />
@@ -130,8 +130,8 @@
         </Style>
         <!-- Panneaux de l'accueil (maquette native) -->
         <Style Selector="Border.panel">
-            <Setter Property="Background" Value="#FBFCFE" />
-            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="BoxShadow" Value="0 3 14 0 #0B264653" />
@@ -140,7 +140,7 @@
             <Setter Property="Padding" Value="14,11" />
             <Setter Property="Background" Value="#E6F7FAFC" />
             <Setter Property="CornerRadius" Value="13,13,0,0" />
-            <Setter Property="BorderBrush" Value="#E3EAEF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
         </Style>
         <Style Selector="TextBlock.ph">
@@ -155,7 +155,7 @@
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="Padding" Value="14,9" />
             <Setter Property="Margin" Value="0" />
-            <Setter Property="Foreground" Value="#2C3A36" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
@@ -172,14 +172,7 @@
                     </Transitions>
                 </Setter.Value>
             </Setter>
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Color="#E8F8FBF6" Offset="0" />
-                        <GradientStop Color="#D6F0F5EF" Offset="1" />
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
         </Style>
         <Style Selector="Border#Sidebar.open">
             <Setter Property="Width" Value="236" />
@@ -195,9 +188,9 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Button.result">
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="Foreground" Value="#24312F" />
-            <Setter Property="BorderBrush" Value="#E2DCCE" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCard}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="14" />
@@ -209,13 +202,13 @@
         <Style Selector="TextBox.search">
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="12,8" />
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCard}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         </Style>
         <!-- Entrée du menu contextuel d'un verset (Adikaina / IA / …) -->
         <Style Selector="Button.menu">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,8" />
@@ -224,8 +217,8 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
         <Style Selector="FlyoutPresenter">
-            <Setter Property="Background" Value="#FBFCFE" />
-            <Setter Property="BorderBrush" Value="#DCE4EA" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
         </Style>
@@ -245,8 +238,8 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Background" Value="#EFECE3" />
-            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -262,7 +255,7 @@
         <!-- Champs de saisie et listes -->
         <Style Selector="CheckBox">
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="Foreground" Value="#24312F" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         </Style>
         <Style Selector="Slider">
             <Setter Property="Foreground" Value="#5c5835" />

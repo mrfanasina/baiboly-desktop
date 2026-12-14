@@ -1,0 +1,148 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BaibolyDesktop.Views.Notes.NoteEditorWindow"
+        Title="Fanamarihana"
+        Icon="avares://BaibolyDesktop/Assets/app-icon.png"
+        Width="980" Height="680"
+        MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceSoft}">
+
+    <Window.Styles>
+        <StyleInclude Source="avares://BaibolyDesktop/Views/Shared/Styles.axaml" />
+        <Style Selector="Button.block">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*" Margin="18">
+
+        <!-- En-tête -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Spacing="3">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="FANAMARIHANA" Classes="section" />
+                    <Border Background="{DynamicResource SurfaceChip}" CornerRadius="6" Padding="7,2"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SourceLabel}" FontSize="11"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextAccent}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Text="{Binding RefLabel}" FontSize="14"
+                           Foreground="{DynamicResource TextAccent}" FontWeight="SemiBold"
+                           IsVisible="{Binding HasRef}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}"
+                           Foreground="{DynamicResource TextAccentGreen}" FontSize="12" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                        VerticalAlignment="Center">
+                <CheckBox Content="Tsindrio" IsChecked="{Binding IsPinned, Mode=TwoWay}" />
+                <Button x:Name="DeleteButton" Classes="ghost" Click="OnDeleteClick"
+                        Content="Fafao" IsVisible="{Binding !IsNew}" />
+                <Button Classes="primary" Click="OnSaveClick" Content="Tehirizo" />
+                <Button Classes="ghost" Click="OnCloseClick" Content="Hidio" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Éditeur + aperçu -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12"
+              RowDefinitions="Auto,Auto,*">
+
+            <!-- Barre de blocs -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                        Margin="0,0,0,8">
+                <Button Classes="block" Tag="h1" Click="OnBlockClick" Content="H1" />
+                <Button Classes="block" Tag="h2" Click="OnBlockClick" Content="H2" />
+                <Button Classes="block" Tag="plain" Click="OnBlockClick" Content="Andalana" />
+                <Button Classes="block" Tag="quote" Click="OnBlockClick" Content="Teny voalaza" />
+                <Button Classes="block" Tag="ul" Click="OnBlockClick" Content="• Lisitra" />
+                <Button Classes="block" Tag="ol" Click="OnBlockClick" Content="1. Lisitra" />
+                <Button Classes="block" Tag="cb" Click="OnBlockClick" Content="☐ Marina" />
+                <Button Classes="block" Click="OnToggleCheckClick" Content="☑/☐" />
+            </StackPanel>
+
+            <!-- Couleurs de la carte -->
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Colors}"
+                          Margin="0,0,0,8" HorizontalAlignment="Right">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="swatch" Background="{Binding SwatchBrush}"
+                                ToolTip.Tip="{Binding Label}"
+                                Click="OnColorClick" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Styles de la sélection : gras, italique, souligné -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                        Margin="0,0,0,8">
+                <Button Classes="block" Click="OnBoldClick" Content="G"
+                        FontWeight="Bold" ToolTip.Tip="Gras (Ctrl+B)" />
+                <Button Classes="block" Click="OnItalicClick" Content="I"
+                        FontStyle="Italic" ToolTip.Tip="Italika (Ctrl+I)" />
+                <Button Classes="block" Click="OnUnderlineClick" Content="S"
+                        ToolTip.Tip="Soso-tsoratra (Ctrl+U)" />
+                <TextBlock Text="Safidio aloha ny andalana, dia tsindrio ny loko."
+                           FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="8,0,0,0" />
+            </StackPanel>
+
+            <!-- Couleurs du texte de la sélection -->
+            <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding TextColors}"
+                          Margin="0,0,0,8" HorizontalAlignment="Right">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="swatch" Background="{Binding SwatchBrush}"
+                                ToolTip.Tip="{Binding Label}"
+                                Click="OnTextColorClick" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Grid.Row="2" Grid.Column="0" Classes="card" Padding="4"
+                    Background="{DynamicResource SurfaceCard}">
+                <TextBox x:Name="BodyBox"
+                         Text="{Binding BodyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         BorderThickness="0" Background="Transparent"
+                         FontSize="16" Foreground="{DynamicResource TextPrimary}"
+                         Padding="12" VerticalContentAlignment="Top"
+                         Watermark="Soraty eto ny fanamarihana…" />
+            </Border>
+
+            <Border Grid.Row="2" Grid.Column="1" Classes="card" Padding="16"
+                    Background="{DynamicResource SurfaceCard}">
+                <ScrollViewer>
+                    <ContentControl x:Name="PreviewHost" />
+                </ScrollViewer>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>

@@ -14,7 +14,7 @@
                         <BlurEffect Radius="110" />
                     </Ellipse.Effect>
                 </Ellipse>
-                <Ellipse Width="460" Height="460" Fill="#264653" Opacity="0.13"
+                <Ellipse Width="460" Height="460" Fill="{DynamicResource TextPrimary}" Opacity="0.13"
                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
                          Margin="-220,0,0,-260" IsHitTestVisible="False">
                     <Ellipse.Effect>
@@ -28,38 +28,38 @@
                     <!-- En-tête : date, thème, andininy + recherche -->
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="{Binding MonthLabel}" FontSize="13" Foreground="#5F6E68" />
+                            <TextBlock Text="{Binding MonthLabel}" FontSize="13" Foreground="{DynamicResource TextSecondary}" />
                             <TextBlock Text="{Binding MonthTheme}" FontSize="22" FontWeight="SemiBold"
-                                       TextWrapping="Wrap" Foreground="#355C4A" />
+                                       TextWrapping="Wrap" Foreground="{DynamicResource TextAccentGreen}" />
                             <TextBlock Text="{Binding MemoryVerse, StringFormat='Andininy tsara tao an-tsaina : {0}'}"
-                                       FontSize="14" Foreground="#5F6E68" />
+                                       FontSize="14" Foreground="{DynamicResource TextSecondary}" />
                         </StackPanel>
 
                         <Border Grid.Column="1" Classes="panel" Padding="6,2"
                                 VerticalAlignment="Top" Margin="12,0,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icon" Data="{StaticResource IcoSearch}" Fill="#8A8578" />
+                                <Path Classes="icon" Data="{StaticResource IcoSearch}" Fill="{DynamicResource TextMuted}" />
                                 <TextBox Text="{Binding SearchQuery}"
                                          Watermark="Karohy na ref. (Lev 5:1-6)"
                                          Background="Transparent" BorderThickness="0"
                                          Width="180" FontSize="13" KeyDown="OnSearchKeyDown" />
-                                <TextBlock Text="Ctrl+K" FontSize="11" Foreground="#8A8578"
+                                <TextBlock Text="Ctrl+K" FontSize="11" Foreground="{DynamicResource TextMuted}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
                     </Grid>
 
                     <!-- Bannière discrète (mofonaina indisponible, etc.) -->
-                    <Border Background="#FBEDDD" CornerRadius="8" Padding="6,6,12,6"
+                    <Border Background="{DynamicResource SurfaceChip}" CornerRadius="8" Padding="6,6,12,6"
                             IsVisible="{Binding MofonainaPage.HasStatus}">
                         <Grid ColumnDefinitions="Auto,*,Auto">
-                            <Path Classes="icon" Data="{StaticResource IcoRefresh}" Fill="#7A4E1D" />
+                            <Path Classes="icon" Data="{StaticResource IcoRefresh}" Fill="{DynamicResource TextAccent}" />
                             <TextBlock Grid.Column="1" Text="{Binding MofonainaPage.Status}"
-                                       FontSize="12" Foreground="#7A4E1D" Margin="8,0,0,0"
+                                       FontSize="12" Foreground="{DynamicResource TextAccent}" Margin="8,0,0,0"
                                        VerticalAlignment="Center" TextWrapping="Wrap" />
                             <Button Grid.Column="2" Classes="ghost" Padding="6,2"
                                     Margin="8,0,0,0" Command="{Binding GoMofonainaCommand}">
-                                <TextBlock Text="Avereno" FontSize="12" Foreground="#7A4E1D"
+                                <TextBlock Text="Avereno" FontSize="12" Foreground="{DynamicResource TextAccent}"
                                            VerticalAlignment="Center" />
                             </Button>
                         </Grid>
@@ -88,7 +88,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <TextBlock Text="Mofonaina anio" FontSize="13"
                                                    FontWeight="SemiBold"
-                                                   Foreground="#A9702F"
+                                                   Foreground="{DynamicResource TextAccent}"
                                                    VerticalAlignment="Center" />
                                         <Border Background="#DDEBE2" CornerRadius="99"
                                                 Padding="8,2">
@@ -99,27 +99,27 @@
                                                 Command="{Binding MofonainaPage.RefreshCommand}">
                                             <Path Classes="icon"
                                                   Data="{StaticResource IcoRefresh}"
-                                                  Fill="#24312F" />
+                                                  Fill="{DynamicResource TextPrimary}" />
                                         </Button>
                                     </StackPanel>
 
                                     <TextBlock Text="{Binding MofonainaPage.Title}"
                                                FontSize="25" FontWeight="SemiBold"
-                                               Foreground="#355C4A" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextAccentGreen}" TextWrapping="Wrap"
                                                MaxWidth="640" HorizontalAlignment="Left" />
                                     <TextBlock Text="{Binding MofonainaPage.Date}"
-                                               FontSize="15" Foreground="#8A5A24"
+                                               FontSize="15" Foreground="{DynamicResource TextAccent}"
                                                TextWrapping="Wrap" />
 
                                 </StackPanel>
                             </Grid>
 
                             <!-- Étapes de la liturgie : lecture, hira, vavaka… -->
-                            <Border Grid.Row="1" Background="#FFFFFF" Padding="18,16">
+                            <Border Grid.Row="1" Background="{DynamicResource SurfaceCard}" Padding="18,16">
                             <StackPanel Spacing="12">
 
                                 <TextBlock Text="{Binding MofonainaPage.Status}"
-                                           FontSize="12" Foreground="#A9702F"
+                                           FontSize="12" Foreground="{DynamicResource TextAccent}"
                                            TextWrapping="Wrap"
                                            IsVisible="{Binding MofonainaPage.HasStatus}" />
 
@@ -132,18 +132,18 @@
                                             Command="{Binding MofonainaPage.OpenReadingCommand}"
                                             IsVisible="{Binding MofonainaPage.HasReading}"
                                             ToolTip.Tip="Sokafy ao amin'ny Baiboly">
-                                        <Border Background="#E7EDEC" CornerRadius="10"
+                                        <Border Background="{DynamicResource SurfaceSoft}" CornerRadius="10"
                                                 Padding="12,10" HorizontalAlignment="Stretch">
                                             <StackPanel Spacing="3">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <Path Classes="icon" Data="{StaticResource IcoBook}"
-                                                          Fill="#264653" />
+                                                          Fill="{DynamicResource TextPrimary}" />
                                                     <TextBlock Text="FITARIHANA" Classes="section"
-                                                               Foreground="#5B7C6E" />
+                                                               Foreground="{DynamicResource TextAccentGreen}" />
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding MofonainaPage.ReadingReference}"
                                                            FontSize="20" FontWeight="Bold"
-                                                           Foreground="#264653"
+                                                           Foreground="{DynamicResource TextPrimary}"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Border>
@@ -155,18 +155,18 @@
                                             Command="{Binding MofonainaPage.Song1.Command}"
                                             IsVisible="{Binding MofonainaPage.HasSong1}"
                                             ToolTip.Tip="Sokafy ao amin'ny Fihirana">
-                                        <Border Background="#FBEDDD" CornerRadius="10"
+                                        <Border Background="{DynamicResource SurfaceChip}" CornerRadius="10"
                                                 Padding="12,10" HorizontalAlignment="Stretch">
                                             <StackPanel Spacing="3">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <Path Classes="icon" Data="{StaticResource IcoMusic}"
-                                                          Fill="#A9702F" />
+                                                          Fill="{DynamicResource TextAccent}" />
                                                     <TextBlock Text="HIRA 1" Classes="section"
-                                                               Foreground="#A9702F" />
+                                                               Foreground="{DynamicResource TextAccent}" />
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding MofonainaPage.Song1.Label}"
                                                            FontSize="20" FontWeight="Bold"
-                                                           Foreground="#A9702F"
+                                                           Foreground="{DynamicResource TextAccent}"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Border>
@@ -177,18 +177,18 @@
                                             Margin="0,0,8,8"
                                             Command="{Binding MofonainaPage.OpenPageCommand}"
                                             ToolTip.Tip="Sokafy ny mofonaina">
-                                        <Border Background="#F1F5F2" CornerRadius="10"
+                                        <Border Background="{DynamicResource SurfaceSoft}" CornerRadius="10"
                                                 Padding="12,10" HorizontalAlignment="Stretch">
                                             <StackPanel Spacing="3">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <Path Classes="icon" Data="{StaticResource IcoCreed}"
-                                                          Fill="#355C4A" />
+                                                          Fill="{DynamicResource TextAccentGreen}" />
                                                     <TextBlock Text="MOFONAINA" Classes="section"
                                                                Foreground="#C47A2C" />
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding MofonainaPage.VerseOfDayReference}"
                                                            FontSize="18" FontWeight="Bold"
-                                                           Foreground="#355C4A"
+                                                           Foreground="{DynamicResource TextAccentGreen}"
                                                            MaxLines="1"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
@@ -201,18 +201,18 @@
                                             Command="{Binding MofonainaPage.Song2.Command}"
                                             IsVisible="{Binding MofonainaPage.HasSong2}"
                                             ToolTip.Tip="Sokafy ao amin'ny Fihirana">
-                                        <Border Background="#FBEDDD" CornerRadius="10"
+                                        <Border Background="{DynamicResource SurfaceChip}" CornerRadius="10"
                                                 Padding="12,10" HorizontalAlignment="Stretch">
                                             <StackPanel Spacing="3">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <Path Classes="icon" Data="{StaticResource IcoMusic}"
-                                                          Fill="#A9702F" />
+                                                          Fill="{DynamicResource TextAccent}" />
                                                     <TextBlock Text="HIRA 2" Classes="section"
-                                                               Foreground="#A9702F" />
+                                                               Foreground="{DynamicResource TextAccent}" />
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding MofonainaPage.Song2.Label}"
                                                            FontSize="20" FontWeight="Bold"
-                                                           Foreground="#A9702F"
+                                                           Foreground="{DynamicResource TextAccent}"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Border>
@@ -240,14 +240,14 @@
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Path Classes="icon"
                                                   Data="{StaticResource IcoProjection}"
-                                                  Fill="#24312F" />
-                                            <TextBlock Text="Haseho" Foreground="#24312F"
+                                                  Fill="{DynamicResource TextPrimary}" />
+                                            <TextBlock Text="Haseho" Foreground="{DynamicResource TextPrimary}"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                     <TextBlock Grid.Column="2"
                                                Text="Nalaina tamin'ny fjkm.mg"
-                                               FontSize="12" Foreground="#8A8578"
+                                               FontSize="12" Foreground="{DynamicResource TextMuted}"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Center" />
                                 </Grid>
@@ -318,15 +318,15 @@
                                     <StackPanel Margin="16,14" Spacing="8">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <Path Classes="icon" Data="{StaticResource IcoBook}"
-                                                  Fill="#355C4A" VerticalAlignment="Center" />
+                                                  Fill="{DynamicResource TextAccentGreen}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" Text="PERIKOPA"
                                                        Classes="section" Margin="8,0,0,0" />
                                             <TextBlock Grid.Column="2" Text="{Binding PerikopaDetail}"
-                                                       FontSize="12" Foreground="#6E7B75"
+                                                       FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                                        VerticalAlignment="Center" />
                                         </Grid>
                                         <TextBlock Text="{Binding PerikopaName}" FontSize="18"
-                                                   FontWeight="SemiBold" Foreground="#24312F"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                                    TextWrapping="Wrap" />
                                         <ItemsControl ItemsSource="{Binding PerikopaReadings}">
                                             <ItemsControl.ItemsPanel>
@@ -343,7 +343,7 @@
                                                             Command="{Binding $parent[Window].DataContext.OpenReferenceCommand}"
                                                             CommandParameter="{Binding}">
                                                         <TextBlock Text="{Binding}"
-                                                                   Foreground="#7A4E1D" />
+                                                                   Foreground="{DynamicResource TextAccent}" />
                                                     </Button>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -365,7 +365,7 @@
                                         <Border Background="#E0FFFFFF" />
                                         <StackPanel Orientation="Horizontal" Spacing="6"
                                                     Margin="14,0" VerticalAlignment="Center">
-                                            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#355C4A" />
+                                            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="{DynamicResource TextAccentGreen}" />
                                             <TextBlock Text="Novakiana farany" Classes="ph" />
                                         </StackPanel>
                                     </Grid>
@@ -377,9 +377,9 @@
                                                         CommandParameter="{Binding}">
                                                     <Grid ColumnDefinitions="Auto,*">
                                                         <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
-                                                              Fill="Transparent" Stroke="#8A8578" StrokeThickness="2" />
+                                                              Fill="Transparent" Stroke="{DynamicResource TextMuted}" StrokeThickness="2" />
                                                         <TextBlock Grid.Column="1" Text="{Binding Reading}"
-                                                                   FontSize="15" Foreground="#2C3A36"
+                                                                   FontSize="15" Foreground="{DynamicResource TextPrimary}"
                                                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                                                     </Grid>
                                                 </Button>
@@ -400,7 +400,7 @@
                                         <Border Background="#E0FFFFFF" />
                                         <StackPanel Orientation="Horizontal" Spacing="6"
                                                     Margin="14,0" VerticalAlignment="Center">
-                                            <Path Classes="icon" Data="{StaticResource IcoCalendar}" Fill="#355C4A" />
+                                            <Path Classes="icon" Data="{StaticResource IcoCalendar}" Fill="{DynamicResource TextAccentGreen}" />
                                             <TextBlock Text="Mofonaina teo aloha" Classes="ph" />
                                         </StackPanel>
                                     </Grid>
@@ -412,9 +412,9 @@
                                                         CommandParameter="{Binding}">
                                                     <Grid ColumnDefinitions="Auto,*">
                                                         <TextBlock Text="{Binding Label}" FontSize="13"
-                                                                   Foreground="#6E7B75" MinWidth="48" />
+                                                                   Foreground="{DynamicResource TextSecondary}" MinWidth="48" />
                                                         <TextBlock Grid.Column="1" Text="{Binding Title}"
-                                                                   FontSize="15" Foreground="#2C3A36"
+                                                                   FontSize="15" Foreground="{DynamicResource TextPrimary}"
                                                                    TextWrapping="Wrap" />
                                                     </Grid>
                                                 </Button>

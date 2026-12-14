@@ -3,23 +3,23 @@
         x:Class="BaibolyDesktop.Views.Dialogs.QrDialog"
         Title="Fifandraisana amin'ny finday"
         Icon="avares://BaibolyDesktop/Assets/app-icon.png"
-        Width="420" Height="540"
+        Width="420" Height="560"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#FFFFFF">
+        Background="{DynamicResource SurfaceCard}">
 
     <Window.Styles>
         <Style Selector="Button.ghost">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#1F2937" />
-            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="12,6" />
         </Style>
         <Style Selector="TextBlock.muted">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="#6B7280" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
     </Window.Styles>
@@ -27,7 +27,7 @@
     <StackPanel Margin="24" Spacing="14">
         <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="Fifandraisana amin'ny finday"
-                       FontSize="20" FontWeight="Bold" Foreground="#1F2937"
+                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                        VerticalAlignment="Center" TextWrapping="Wrap" />
             <Button Grid.Column="1" Classes="ghost" Content="Hidio"
                     Click="OnCloseClick" Margin="8,0,0,0" />
@@ -36,26 +36,28 @@
         <TextBlock Classes="muted"
                    Text="Skaneo ity kaody ity amin'ny finday mba hifehezana ny projection avy eo." />
 
-        <!-- Carré réservé au QR code : l'URL de contrôle est affichée à sa base. -->
+        <!-- QR code réel (QRCoder) : contient l'URL de contrôle avec le token. -->
         <Border Width="300" Height="300" HorizontalAlignment="Center"
-                Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="2"
+                Background="White" BorderBrush="#D1D5DB" BorderThickness="2"
                 CornerRadius="18" Padding="16">
             <Grid RowDefinitions="*,Auto">
-                <TextBlock Text="QR" FontSize="46" FontWeight="Bold"
-                           Foreground="#E5E7EB"
+                <Image x:Name="QrImage" Stretch="Uniform" Margin="4" />
+                <TextBlock x:Name="QrHint" Text="Mbola tsy mandeha ny serveur"
+                           FontSize="13" Foreground="#6B7280"
+                           TextAlignment="Center" TextWrapping="Wrap"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <TextBlock Grid.Row="1" Text="{Binding Url}"
-                           FontSize="12" Foreground="#1F2937"
+                           FontSize="11" Foreground="#111827"
                            TextWrapping="Wrap" TextAlignment="Center"
                            MaxLines="3" TextTrimming="CharacterEllipsis" />
             </Grid>
         </Border>
 
         <TextBlock Classes="muted"
-                   Text="Ny sary QR tena izy dia hatao eto amin'ny dingana manaraka ; ny adiresy eo ambany no ampiasaina amin'izao fotoana izao." />
+                   Text="Ny alalana (token) dia ao anatin'ilay kaody : aza mizara ny sary amin'ny olon-kafa." />
 
-        <TextBlock Text="{Binding Url}" Classes="muted"
-                   FontFamily="Consolas, Liberation Mono, monospace"
-                   TextAlignment="Center" />
+        <SelectableTextBlock Text="{Binding Url}" Classes="muted"
+                             FontFamily="Consolas, Liberation Mono, monospace"
+                             TextAlignment="Center" SelectionBrush="#BBDEFB" />
     </StackPanel>
 </Window>

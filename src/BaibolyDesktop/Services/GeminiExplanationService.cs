@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using BaibolyDesktop.Data;
 
 namespace BaibolyDesktop.Services;
 
@@ -29,9 +30,11 @@ public class GeminiExplanationService
 
     // Même System Instruction que GeminiClient.java (FJKM / protestante,
     // Bible MG'65, refus des autres sujets). Le thème du mois (lohahevitra,
-    // PerikopaService) sera réinjecté quand la partie perikopa sera portée —
-    // TODO.md.
-    private const string SystemInstruction = """
+    // PerikopaService) et le verset à mémoriser sont réinjectés à chaque
+    // requête par MonthContext(). Les réglages IA (style, niveau, langue,
+    // longueur) sont ajoutés à chaque requête, comme aiPrefs.fullPrompt()
+    // côté mobile.
+    private const string BaseInstruction = """
         Vous êtes un assistant spécialisé exclusivement dans l'étude de la Bible
         et l'histoire du christianisme. Vous devez refuser poliment d'aborder
         tout autre sujet.
@@ -162,9 +165,49 @@ public class GeminiExplanationService
         }
 
         contents.Add(new Content("user", new[] { new TextPart(message) }));
+
+        var preferences = AiPreferences.FullPrompt(SettingsService.Load());
+        var instruction = preferences.Length == 0
+            ? BaseInstruction
+            : BaseInstruction + "\n\n" + preferences;
+
+        var monthContext = MonthContext();
+        if (monthContext.Length > 0) instruction += "\n\n" + monthContext;
+
         return new GenerateRequest(
-            new Content(null, new[] { new TextPart(SystemInstruction) }),
+            new Content(null, new[] { new TextPart(instruction) }),
             contents.ToArray());
+    }
+
+    /// <summary>
+    /// Thème du mois (lohahevitra) + verset à mémoriser, lus dans
+    /// baiboly_mg.db comme le fait PerikopaService côté mobile
+    /// (GetMonthTheme / GetMemoryVerse). Vide si la base manque.
+    /// </summary>
+    private static string MonthContext()
+    {
+        try
+        {
+            var database = new BibleDatabase();
+            if (!database.Exists) return "";
+
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var theme = database.GetMonthTheme(today);
+            var verse = database.GetMemoryVerse(today);
+            if (string.IsNullOrWhiteSpace(theme) && string.IsNullOrWhiteSpace(verse)) return "";
+
+            var builder = new StringBuilder("Contexte FJKM du mois en cours :");
+            if (!string.IsNullOrWhiteSpace(theme))
+                builder.Append("\n- Thème du mois (lohahevitra) : ").Append(theme.Trim());
+            if (!string.IsNullOrWhiteSpace(verse))
+                builder.Append("\n- Verset à mémoriser : ").Append(verse.Trim());
+            builder.Append("\nTenez compte de ce contexte quand il éclaire la réponse, sans le citer mécaniquement.");
+            return builder.ToString();
+        }
+        catch
+        {
+            return "";
+        }
     }
 
     private IEnumerable<(string, string)> LastExchanges(int n)

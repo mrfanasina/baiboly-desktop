@@ -9,7 +9,7 @@
             <StackPanel Spacing="4">
                 <TextBlock Text="HISTORIQUE" Classes="section" />
                 <TextBlock Text="Novakiana farany" FontSize="24" FontWeight="Bold"
-                           Foreground="#24312F" />
+                           Foreground="{DynamicResource TextPrimary}" />
                 <TextBlock Text="{Binding HistoryPage.Status}" Classes="muted"
                            IsVisible="{Binding HistoryPage.HasStatus}" />
             </StackPanel>
@@ -32,28 +32,28 @@
                                     Padding="6,2">
                                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="6,2">
                                     <Border Width="34" Height="34" CornerRadius="10"
-                                            Background="#E7EDEC" VerticalAlignment="Center">
+                                            Background="{DynamicResource SurfaceSoft}" VerticalAlignment="Center">
                                         <Path Classes="icon" Data="{StaticResource IcoHistory}"
-                                              Fill="#355C4A" />
+                                              Fill="{DynamicResource TextAccentGreen}" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,4,8,4" Spacing="1">
                                         <TextBlock Text="{Binding Reading}" FontSize="17"
-                                                   FontWeight="SemiBold" Foreground="#24312F" />
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
                                         <TextBlock Text="{Binding WhenLabel}" FontSize="14"
-                                                   Foreground="#8A8578" />
+                                                   Foreground="{DynamicResource TextMuted}" />
                                     </StackPanel>
                                     <Button Grid.Column="2" Classes="ghost" Padding="10,6"
                                             Margin="0,0,6,0"
                                             Command="{Binding $parent[Window].DataContext.HistoryPage.OpenCommand}"
                                             CommandParameter="{Binding}">
-                                        <TextBlock Text="Sokafy" Foreground="#24312F" />
+                                        <TextBlock Text="Sokafy" Foreground="{DynamicResource TextPrimary}" />
                                     </Button>
                                     <Button Grid.Column="3" Classes="ghost" Padding="9,6"
                                             ToolTip.Tip="Fafao io andiany io"
                                             Command="{Binding $parent[Window].DataContext.HistoryPage.DeleteCommand}"
                                             CommandParameter="{Binding}">
                                         <Path Classes="icon" Data="{StaticResource IcoClose}"
-                                              Fill="#8A8578" />
+                                              Fill="{DynamicResource TextMuted}" />
                                     </Button>
                                 </Grid>
                             </Border>
@@ -65,7 +65,7 @@
 
         <StackPanel Grid.Row="2" IsVisible="{Binding HistoryPage.IsEmpty}"
                     VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#CFC8BA"
+            <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="{DynamicResource TextMuted}"
                   Width="40" Height="40" />
             <TextBlock Text="Tsy mbola misy vakiteny voatahiry." Classes="muted"
                        HorizontalAlignment="Center" />

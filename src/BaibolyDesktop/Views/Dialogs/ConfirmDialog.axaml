@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BaibolyDesktop.Views.Dialogs.ConfirmDialog"
+        Title="Fanazavana"
+        Icon="avares://BaibolyDesktop/Assets/app-icon.png"
+        Width="420" Height="200"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceCard}">
+    <Window.Styles>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="14,7" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="*,Auto" Margin="22">
+        <StackPanel Spacing="8">
+            <TextBlock x:Name="TitleText" FontSize="18" FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+            <TextBlock x:Name="MessageText" FontSize="14" Foreground="{DynamicResource TextSecondary}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8"
+                    HorizontalAlignment="Right">
+            <Button Classes="ghost" Content="Hidio" Click="OnCancelClick" />
+            <Button Classes="primary" Content="Eny" Click="OnConfirmClick" />
+        </StackPanel>
+    </Grid>
+</Window>

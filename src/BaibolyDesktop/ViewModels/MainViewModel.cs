@@ -21,21 +21,36 @@ namespace BaibolyDesktop.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly BibleDatabase _database = new();
+    private readonly WorshipDatabase _worship = new();
     private readonly MarkRepository _marks = new();
 
     public ProjectionViewModel Projection { get; }
+    public NotesViewModel NotesPage { get; }
     public MofonainaViewModel MofonainaPage { get; }
     public FihiranaViewModel Fihirana { get; }
     public FanekenaViewModel Fanekena { get; }
+    public FandaharanaViewModel FandaharanaPage { get; }
+    public LitorjiaViewModel LitorjiaPage { get; }
+    public AinaViewModel AinaPage { get; }
+    public DictionaryViewModel DictionaryPage { get; }
+    public MofonainaCalendarViewModel CalendarPage { get; }
     public HistoryViewModel HistoryPage { get; }
     public AppSettings Settings { get; }
 
     /// <summary>Demande d'ouverture du chat IA (gérée par la fenêtre).</summary>
     public event Action<string?>? OpenAiRequested;
 
+    /// <summary>Demande d'ouverture de l'éditeur de note (gérée par la fenêtre).</summary>
+    public event Action<Note?>? OpenNoteRequested;
+
+    /// <summary>Demande d'ouverture du calendrier Mofonaina (gérée par la fenêtre).</summary>
+    public event Action? OpenCalendarRequested;
+
     // Page affichée par MainWindow.
     // 0 = accueil, 1 = baiboly, 2 = recherche, 3 = mofonaina,
-    // 4 = fihirana, 5 = fanekena, 6 = réglages, 7 = historique
+    // 4 = fihirana, 5 = fanekena, 6 = réglages, 7 = historique,
+    // 8 = notes, 9 = fandaharana, 10 = litorjia, 11 = aina,
+    // 12 = dictionnaire
     [ObservableProperty] private int _currentPage;
 
     // ===== Panneaux (sidebar gauche / aperçu projection droite) =====
@@ -43,7 +58,11 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _projectionPanelOpen;
 
     [RelayCommand] private void ToggleSidebar() => SidebarOpen = !SidebarOpen;
-    [RelayCommand] private void ToggleProjectionPanel() => ProjectionPanelOpen = !ProjectionPanelOpen;
+    [RelayCommand] private void ToggleProjectionPanel()
+    {
+        ProjectionPanelOpen = !ProjectionPanelOpen;
+        if (ProjectionPanelOpen) EnsureProjectionSources();
+    }
 
     public bool IsHome => CurrentPage == 0;
     public bool IsBible => CurrentPage == 1;
@@ -53,6 +72,11 @@ public partial class MainViewModel : ObservableObject
     public bool IsFanekena => CurrentPage == 5;
     public bool IsSettings => CurrentPage == 6;
     public bool IsHistory => CurrentPage == 7;
+    public bool IsNotes => CurrentPage == 8;
+    public bool IsFandaharana => CurrentPage == 9;
+    public bool IsLitorjia => CurrentPage == 10;
+    public bool IsAina => CurrentPage == 11;
+    public bool IsDictionary => CurrentPage == 12;
 
     partial void OnCurrentPageChanged(int value)
     {
@@ -64,6 +88,11 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsFanekena));
         OnPropertyChanged(nameof(IsSettings));
         OnPropertyChanged(nameof(IsHistory));
+        OnPropertyChanged(nameof(IsNotes));
+        OnPropertyChanged(nameof(IsFandaharana));
+        OnPropertyChanged(nameof(IsLitorjia));
+        OnPropertyChanged(nameof(IsAina));
+        OnPropertyChanged(nameof(IsDictionary));
     }
 
     /// <summary>
@@ -114,6 +143,45 @@ public partial class MainViewModel : ObservableObject
 
     // Option de confort : marges larges autour du texte biblique.
     [ObservableProperty] private bool _bibleWideMargins;
+
+    // ===== Réglages IA (portage AiSettingsActivity) =====
+    public AiOption[] AiStyles => AiPreferences.Styles;
+    public AiOption[] AiLevels => AiPreferences.Levels;
+    public AiOption[] AiLanguages => AiPreferences.Languages;
+    public AiOption[] AiLengths => AiPreferences.Lengths;
+
+    [ObservableProperty] private AiOption? _selectedAiStyle;
+    [ObservableProperty] private AiOption? _selectedAiLevel;
+    [ObservableProperty] private AiOption? _selectedAiLanguage;
+    [ObservableProperty] private AiOption? _selectedAiLength;
+
+    partial void OnSelectedAiStyleChanged(AiOption? value)
+    {
+        if (value is null) return;
+        Settings.AiStyle = value.Value;
+        PersistSettings();
+    }
+
+    partial void OnSelectedAiLevelChanged(AiOption? value)
+    {
+        if (value is null) return;
+        Settings.AiLevel = value.Value;
+        PersistSettings();
+    }
+
+    partial void OnSelectedAiLanguageChanged(AiOption? value)
+    {
+        if (value is null) return;
+        Settings.AiLanguage = value.Value;
+        PersistSettings();
+    }
+
+    partial void OnSelectedAiLengthChanged(AiOption? value)
+    {
+        if (value is null) return;
+        Settings.AiLength = value.Value;
+        PersistSettings();
+    }
 
     public Thickness ReaderTextPadding => BibleWideMargins
         ? new Thickness(56, 10, 56, 40)
@@ -177,24 +245,46 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(HasSettingsSaved));
 
     public bool DatabaseExists => _database.Exists;
+
+    /// <summary>Annotations (mots annotés) d'un verset, depuis bible_annotations.</summary>
+    public List<Annotation> GetAnnotations(Verse verse) =>
+        _database.GetAnnotationsForVerse(verse.Id);
     public string PairingUrl => Server.PairingUrl;
     public RemoteControlServer Server { get; }
 
-    public MainViewModel(ProjectionViewModel projection)
+    public MainViewModel(ProjectionViewModel projection, AppSettings? settings = null)
     {
         Projection = projection;
-        Settings = SettingsService.Load();
+        Settings = settings ?? SettingsService.Load();
         SelectedBackground = FindBackground(Settings.BackgroundImage);
         ReaderFontSize = Math.Clamp(Settings.ReaderFontSize, 14, 100);
         FullscreenFontSize = Math.Clamp(Settings.FullscreenFontSize, 18, 150);
         OneVersePerLine = Settings.OneVersePerLine;
         ShowVerseNumbers = Settings.ShowVerseNumbers;
         BibleWideMargins = Settings.BibleWideMargins;
+        SelectedAiStyle = AiStyles.FirstOrDefault(o => o.Value == Settings.AiStyle) ?? AiStyles[0];
+        SelectedAiLevel = AiLevels.FirstOrDefault(o => o.Value == Settings.AiLevel) ?? AiLevels[1];
+        SelectedAiLanguage = AiLanguages.FirstOrDefault(o => o.Value == Settings.AiLanguage) ?? AiLanguages[0];
+        SelectedAiLength = AiLengths.FirstOrDefault(o => o.Value == Settings.AiLength) ?? AiLengths[1];
+        SelectedTheme = ThemeOptions.FirstOrDefault(o => o.Value == Settings.Theme) ?? ThemeOptions[0];
         _settingsReady = true;
 
+        NotesPage = new NotesViewModel();
         MofonainaPage = new MofonainaViewModel(OpenParsedReference, GoMofonaina, OpenAny, OpenSong);
         Fihirana = new FihiranaViewModel();
         Fanekena = new FanekenaViewModel();
+        FandaharanaPage = new FandaharanaViewModel(OpenProgramItem);
+        FandaharanaPage.SongRequested += label =>
+        {
+            if (!Fihirana.PlaySongLabel(label))
+                FandaharanaPage.Status = $"Tsy misy feo ho an'ny hira {label}.";
+        };
+        FandaharanaPage.SessionEnded += () => Fihirana.StopPlaybackCommand.Execute(null);
+        Fihirana.PlaybackEnded += () => FandaharanaPage.NotifyPlaybackEnded();
+        LitorjiaPage = new LitorjiaViewModel(OpenLitNode);
+        AinaPage = new AinaViewModel(reference => OpenReference(reference));
+        DictionaryPage = new DictionaryViewModel(reference => OpenReference(reference));
+        CalendarPage = new MofonainaCalendarViewModel(reference => OpenReference(reference));
         HistoryPage = new HistoryViewModel(item => OpenHistory(item));
 
         // Les commandes du mobile arrivent sur un thread Kestrel : on les
@@ -258,6 +348,7 @@ public partial class MainViewModel : ObservableObject
     private void GoSettings()
     {
         SettingsSaved = "";
+        RefreshAbout();
         CurrentPage = 6;
     }
 
@@ -267,6 +358,117 @@ public partial class MainViewModel : ObservableObject
         HistoryPage.Load();
         CurrentPage = 7;
     }
+
+    [RelayCommand]
+    private void GoNotes()
+    {
+        NotesPage.EnsureLoaded();
+        NotesPage.Refresh();
+        CurrentPage = 8;
+    }
+
+    [RelayCommand]
+    private void GoFandaharana()
+    {
+        FandaharanaPage.EnsureLoaded();
+        FandaharanaPage.EnsureChoices();
+        CurrentPage = 9;
+    }
+
+    [RelayCommand]
+    private void GoLitorjia()
+    {
+        LitorjiaPage.EnsureLoaded();
+        CurrentPage = 10;
+    }
+
+    [RelayCommand]
+    private void GoAina()
+    {
+        AinaPage.EnsureLoaded();
+        CurrentPage = 11;
+    }
+
+    [RelayCommand]
+    private void GoDictionary()
+    {
+        DictionaryPage.EnsureLoaded();
+        CurrentPage = 12;
+    }
+
+    /// <summary>Calendrier / liste annuelle Mofonaina (fenêtre au-dessus de la page).</summary>
+    [RelayCommand]
+    private void OpenCalendar() => OpenCalendarRequested?.Invoke();
+
+    // =====================================================
+    // OUVERTURE DEPUIS FANDAHARANA / LITORJIA
+    // =====================================================
+
+    /// <summary>Ouvre un item de programme dans l'écran correspondant.</summary>
+    private void OpenProgramItem(ProgramItem item)
+    {
+        switch (item.Type)
+        {
+            case "song":
+                if (Fihirana.TryOpenLabel(item.Reference)) CurrentPage = 4;
+                else Status = $"Tsy hita ny hira : {item.Reference}";
+                break;
+
+            case "fanekena":
+                if (Fanekena.OpenByCode(item.Reference)) CurrentPage = 5;
+                else Status = $"Tsy hita ny fanekena : {item.Reference}";
+                break;
+
+            default:
+                OpenReference(item.Reference);
+                break;
+        }
+    }
+
+    /// <summary>Ouvre un nœud de litorjia (hira, vakiteny, fanekena).</summary>
+    private void OpenLitNode(LitNode node)
+    {
+        switch (node.Type)
+        {
+            case LitNode.TypeHymn:
+                if (node.HymnNumber is null)
+                {
+                    Status = "Tsy misy laharana ny hira amin'ity singa ity.";
+                    return;
+                }
+                OpenSong(node.HymnBook, node.HymnNumber.Value);
+                break;
+
+            case LitNode.TypeBible:
+            {
+                var reference = node.BibleRefs.Select(r => r.Reading)
+                    .FirstOrDefault(r => !string.IsNullOrWhiteSpace(r));
+                if (reference is null)
+                {
+                    Status = "Tsy misy vakiteny amin'ity singa ity.";
+                    return;
+                }
+                OpenReference(reference);
+                break;
+            }
+
+            case LitNode.TypeCreed:
+                if (node.CreedVersion is not null &&
+                    Fanekena.OpenByCode("v" + node.CreedVersion))
+                    CurrentPage = 5;
+                else
+                    Status = "Tsy hita ny fanekem-pinoana.";
+                break;
+
+            default:
+                Status = $"{node.DisplayTitle} : tsy misy votoaty hokasokafana.";
+                break;
+        }
+    }
+
+    /// <summary>Ouvre l'éditeur pour une note existante ou une note neuve.</summary>
+    [RelayCommand]
+    private void OpenNote(Note? note) => OpenNoteRequested?.Invoke(note);
 
     /// <summary>Sauvegarde immédiate des réglages de lecture.</summary>
     private void PersistSettings()
@@ -307,6 +509,10 @@ public partial class MainViewModel : ObservableObject
         CurrentPage = 4;
         Fihirana.EnsureLoaded();
     }
+
+    /// <summary>Ouvre la page Fihirana depuis le mini-lecteur global.</summary>
+    [RelayCommand]
+    private void OpenPlayingSong() => GoFihirana();
 
     [RelayCommand]
     private void GoFanekena()

@@ -51,6 +51,42 @@ public class BibleDatabase
 
     public bool Exists => File.Exists(_dbPath);
 
+    /// <summary>
+    /// Annotations (mots annotés) d'un verset, depuis la table
+    /// bible_annotations (positions dans le texte tel qu'en base).
+    /// </summary>
+    public List<Annotation> GetAnnotationsForVerse(long verseId)
+    {
+        var result = new List<Annotation>();
+        if (verseId <= 0) return result;
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT id, word, annotation, start_position, end_position
+                FROM bible_annotations
+                WHERE verse_id = $verseId
+                ORDER BY start_position ASC
+                """;
+            cmd.Parameters.AddWithValue("$verseId", verseId);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                result.Add(new Annotation
+                {
+                    Id = reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
+                    Word = reader.IsDBNull(1) ? "" : reader.GetString(1),
+                    Text = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                    StartPosition = reader.IsDBNull(3) ? 0 : reader.GetInt32(3),
+                    EndPosition = reader.IsDBNull(4) ? 0 : reader.GetInt32(4)
+                });
+            }
+        }
+        catch { }
+        return result;
+    }
+
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection($"Data Source={_dbPath}");
@@ -150,7 +186,7 @@ public class BibleDatabase
         using var db = Open();
         var cmd = db.CreateCommand();
         cmd.CommandText = """
-            SELECT verse, text, title
+            SELECT id, verse, text, title
             FROM bible_verses
             WHERE book_number = $bookId AND chapter = $chapter
             ORDER BY verse
@@ -164,11 +200,12 @@ public class BibleDatabase
         {
             verses.Add(new Verse
             {
-                Number = reader.GetInt32(0),
-                Text = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                Title = reader.IsDBNull(2) || string.IsNullOrWhiteSpace(reader.GetString(2))
+                Id = reader.IsDBNull(0) ? 0 : reader.GetInt64(0),
+                Number = reader.GetInt32(1),
+                Text = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                Title = reader.IsDBNull(3) || string.IsNullOrWhiteSpace(reader.GetString(3))
                     ? null
-                    : reader.GetString(2)
+                    : reader.GetString(3)
             });
         }
         return verses;
@@ -431,12 +468,12 @@ public class BibleDatabase
         var cmd = db.CreateCommand();
         cmd.CommandText = from is null
             ? """
-              SELECT verse, text, title FROM bible_verses
+              SELECT id, verse, text, title FROM bible_verses
               WHERE book_number = $bookId AND chapter = $chapter
               ORDER BY verse
               """
             : """
-              SELECT verse, text, title FROM bible_verses
+              SELECT id, verse, text, title FROM bible_verses
               WHERE book_number = $bookId AND chapter = $chapter
                 AND verse >= $from AND verse <= $to
               ORDER BY verse
@@ -454,11 +491,12 @@ public class BibleDatabase
         {
             result.Verses.Add(new Verse
             {
-                Number = reader.GetInt32(0),
-                Text = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                Title = reader.IsDBNull(2) || string.IsNullOrWhiteSpace(reader.GetString(2))
+                Id = reader.IsDBNull(0) ? 0 : reader.GetInt64(0),
+                Number = reader.GetInt32(1),
+                Text = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                Title = reader.IsDBNull(3) || string.IsNullOrWhiteSpace(reader.GetString(3))
                     ? null
-                    : reader.GetString(2)
+                    : reader.GetString(3)
             });
         }
         return result;
@@ -556,7 +594,7 @@ public class BibleDatabase
         {
             var cmd = db.CreateCommand();
             cmd.CommandText = """
-                SELECT verse, text, title FROM bible_verses
+                SELECT id, verse, text, title FROM bible_verses
                 WHERE book_number = $bookId AND chapter = $chapter
                 ORDER BY verse
                 """;
@@ -570,11 +608,12 @@ public class BibleDatabase
                 {
                     var verse = new Verse
                     {
-                        Number = reader.GetInt32(0),
-                        Text = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                        Title = reader.IsDBNull(2) || string.IsNullOrWhiteSpace(reader.GetString(2))
+                        Id = reader.IsDBNull(0) ? 0 : reader.GetInt64(0),
+                        Number = reader.GetInt32(1),
+                        Text = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                        Title = reader.IsDBNull(3) || string.IsNullOrWhiteSpace(reader.GetString(3))
                             ? null
-                            : reader.GetString(2)
+                            : reader.GetString(3)
                     };
                     byNumber[verse.Number] = verse;
                 }
@@ -592,7 +631,7 @@ public class BibleDatabase
 
         var chapterCmd = db.CreateCommand();
         chapterCmd.CommandText = """
-            SELECT verse, text, title, chapter FROM bible_verses
+            SELECT id, verse, text, title, chapter FROM bible_verses
             WHERE book_number = $bookId
               AND (
                     (chapter = $startChapter AND verse >= $startVerse
@@ -614,16 +653,193 @@ public class BibleDatabase
             {
                 result.Verses.Add(new Verse
                 {
-                    Number = reader.GetInt32(0),
-                    Text = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                    Title = reader.IsDBNull(2) || string.IsNullOrWhiteSpace(reader.GetString(2))
+                    Id = reader.IsDBNull(0) ? 0 : reader.GetInt64(0),
+                    Number = reader.GetInt32(1),
+                    Text = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                    Title = reader.IsDBNull(3) || string.IsNullOrWhiteSpace(reader.GetString(3))
                         ? null
-                        : reader.GetString(2)
+                        : reader.GetString(3)
                 });
             }
         }
         return result;
     }
+
+    // =========================
+    // CALENDRIER — lectures et perikopa d'un mois / d'une année
+    // =========================
+
+    /// <summary>Jour du mois (1..31) -> référence de la lecture du jour.</summary>
+    public Dictionary<int, string> GetReadingsForMonth(int year, int month)
+    {
+        var result = new Dictionary<int, string>();
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT rd.day, rd.verse
+                FROM reading_days rd
+                JOIN reading_months rm ON rm.id = rd.month_id
+                WHERE rm.year = $year AND rm.month_number = $month
+                """;
+            cmd.Parameters.AddWithValue("$year", year);
+            cmd.Parameters.AddWithValue("$month", month);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(1) || string.IsNullOrWhiteSpace(reader.GetString(1))) continue;
+                result[reader.GetInt32(0)] = reader.GetString(1);
+            }
+        }
+        catch { }
+        return result;
+    }
+
+    /// <summary>Jour du mois -> perikopa (nom, saison, lectures).</summary>
+    public Dictionary<int, PerikopaDay> GetPerikopaForMonth(int year, int month)
+    {
+        var result = new Dictionary<int, PerikopaDay>();
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT d.id, d.date, d.name, COALESCE(s.season, '')
+                FROM perikopa_days d
+                LEFT JOIN liturgical_seasons s ON s.id = d.season_id
+                WHERE d.date LIKE $pattern
+                ORDER BY d.date
+                """;
+            cmd.Parameters.AddWithValue("$pattern", $"{year}-{month:00}-%");
+
+            var days = new List<(long Id, PerikopaDay Day)>();
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var iso = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    if (!DateOnly.TryParse(iso, out var date)) continue;
+                    days.Add((reader.GetInt64(0), new PerikopaDay
+                    {
+                        Date = iso,
+                        Name = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                        Season = reader.IsDBNull(3) ? "" : reader.GetString(3)
+                    }));
+                }
+            }
+
+            foreach (var (id, day) in days)
+            {
+                var readings = db.CreateCommand();
+                readings.CommandText = "SELECT verse FROM perikopa_readings WHERE day_id = $id ORDER BY id";
+                readings.Parameters.AddWithValue("$id", id);
+                using var reader = readings.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (!reader.IsDBNull(0) && !string.IsNullOrWhiteSpace(reader.GetString(0)))
+                        day.Readings.Add(reader.GetString(0));
+                }
+                if (DateOnly.TryParse(day.Date, out var date))
+                    result[date.Day] = day;
+            }
+        }
+        catch { }
+        return result;
+    }
+
+    /// <summary>Saisons liturgiques (bornes ISO) pour teinter le calendrier.</summary>
+    public List<(string Season, string Start, string End)> GetSeasons()
+    {
+        var result = new List<(string, string, string)>();
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT season, start_date, end_date FROM liturgical_seasons
+                WHERE start_date IS NOT NULL AND end_date IS NOT NULL
+                ORDER BY start_date
+                """;
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                result.Add((reader.IsDBNull(0) ? "" : reader.GetString(0),
+                    reader.IsDBNull(1) ? "" : reader.GetString(1),
+                    reader.IsDBNull(2) ? "" : reader.GetString(2)));
+            }
+        }
+        catch { }
+        return result;
+    }
+
+    /// <summary>Année la plus récente présente dans reading_months.</summary>
+    public int GetReadingYear()
+    {
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT COALESCE(MAX(year), 0) FROM reading_months";
+            return Convert.ToInt32(cmd.ExecuteScalar() ?? 0);
+        }
+        catch { return 0; }
+    }
+
+    /// <summary>Lohahevitra par mois ("2026-09" -> thème) pour une année.</summary>
+    public Dictionary<string, string> GetLohahevitraForYear(int year)
+    {
+        var result = new Dictionary<string, string>();
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT year, month, text FROM themes
+                WHERE year = $year AND language = 'mg' AND text IS NOT NULL
+                """;
+            cmd.Parameters.AddWithValue("$year", year);
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var key = $"{reader.GetInt32(0)}-{reader.GetInt32(1):00}";
+                    result[key] = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                }
+            }
+
+            if (result.Count == 0)
+            {
+                cmd = db.CreateCommand();
+                cmd.CommandText = """
+                    SELECT year, month_name, theme FROM perikopa_months
+                    WHERE year = $year AND theme IS NOT NULL
+                    """;
+                cmd.Parameters.AddWithValue("$year", year);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var monthName = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    var number = Array.FindIndex(MalagasyMonths,
+                        name => string.Equals(name, monthName, StringComparison.OrdinalIgnoreCase)) + 1;
+                    if (number <= 0) continue;
+                    result[$"{reader.GetInt32(0)}-{number:00}"] =
+                        reader.IsDBNull(2) ? "" : reader.GetString(2);
+                }
+            }
+        }
+        catch { }
+        return result;
+    }
+
+    private static readonly string[] MalagasyMonths =
+    {
+        "Janoary", "Febroary", "Martsa", "Aprily", "May", "Jona",
+        "Jolay", "Aogositra", "Septambra", "Oktobra", "Novambra", "Desambra"
+    };
+
+    public static string MalagasyMonthName(int month) =>
+        month is >= 1 and <= 12 ? MalagasyMonths[month - 1] : "";
 
     private static string MalagasyMonth(int month) => month switch
     {

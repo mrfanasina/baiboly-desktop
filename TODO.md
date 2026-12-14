@@ -18,8 +18,8 @@
 ## 3. Pairing mobile ↔ PC
 - [x] Bouton QR dans la barre haute → modale avec un carré réservé au QR
       et l'URL de `PairingUrl` à sa base (aucune dépendance ajoutée)
-- [ ] Générer le vrai QR dans ce carré (paquet QRCoder) — même UX que le
-      transfert WiFi du mobile
+- [x] Générer le vrai QR dans ce carré (paquet QRCoder 1.9.0) — même UX que
+      le transfert WiFi du mobile ; serveur arrêté → message au lieu du QR
 - [ ] Écrire le mini-client Android (OkHttp WebSocket ~150 lignes) qui envoie
       `{"action":"next|previous|blank|select","verse_index":n}`
 - [ ] Décider des vraies valeurs d'actions partagées avec l'app mobile existante
@@ -29,8 +29,9 @@
       `reprendreConversation` côté Java)
 - [x] Rendu Markdown des réponses (contrôle maison `MarkdownTextBlock`,
       équivalent Markwon, sans dépendance)
-- [ ] Système instruction : ré-intégrer le thème du mois (lohahevitra,
-      PerikopaService) comme côté `GeminiClient.java`
+- [x] Système instruction : thème du mois (lohahevitra) et verset à
+      mémoriser réinjectés depuis `baiboly_mg.db` (`GetMonthTheme` /
+      `GetMemoryVerse`), comme côté `GeminiClient.java`
 
 ## 5. Portage des autres dépôts (au rythme des besoins)
 - [ ] Fihirana (chants) : tables songs/authors/song_authors + affichage
@@ -100,27 +101,102 @@ Fait dans cette passe :
       de lecture restent sur fond clair uni
 
 Reste à porter, écran par écran (référence : app/src/main/java/com/fa/baiboly) :
-- [ ] Fihirana : solfa (SolfaActivity), playback (PlaybackService /
-      PlaybackManager), mini-lecteur global, mode session de programme
-- [ ] Fandaharana : programmes, AddContentSheet, SongPickerSheet,
-      BiblePickerSheet, drag & drop des items
-- [ ] Litorjia : LitorjiaListActivity/DetailActivity, templates, import JSON,
-      éditeur de nœuds
-- [ ] Notes : NotesActivity/NoteEditorActivity + RichTextCodec (JSON)
+- [x] Fihirana : solfa (SolfaActivity), playback (PlaybackService /
+      PlaybackManager) — versions locales dans `playbacks.db`, import d'un
+      fichier du PC, téléchargement depuis le serveur, lecture via
+      `mpv`/`ffplay` ou lecteur système
+- [x] Fihirana : mini-lecteur global (barre en bas, visible sur toutes les
+      pages : titre du hira, ouverture de la page, arrêt)
+- [x] Fihirana : mode session — dans une session Fandaharana, les hira se
+      jouent tout seuls et la session avance à la fin du morceau
+      (case « Hira auto », arrêt avec « Ajanona » ou la fin de session)
+- [x] Fandaharana : programmes, ajout d'andininy / hira / fanekena,
+      favoris, réordonnancement, session de lecture (pas de drag & drop :
+      boutons ↑/↓)
+- [x] Litorjia : catalogue de gabarits, génération depuis le perikopa,
+      arbre éditable, import / export JSON
+- [x] Dictionnaire biblique : recherche, fiche, occurrences cliquables et
+      « teny anio »
+- [x] Notes : NotesActivity/NoteEditorActivity + RichTextCodec (JSON) —
+      même `baiboly_notes.db`, même JSON, liste/filtres/épinglage/copie/
+      suppression, éditeur avec blocs et couleurs, notes attachées à un
+      verset (« Manoratra ») et à un hira
 - [x] Chat IA complet : fenêtre de discussion, historique restauré
       (équivalent ChatHistoryDbHelper), rendu Markdown, nouvelle conversation
-- [ ] Réglages IA dédiés (AiSettingsActivity) : ton, longueur, modèle
-- [ ] Recherche globale (GlobalSearchService) : chants, fanekena, IA, notes
+- [x] Réglages IA dédiés (AiSettingsActivity) : style, niveau, langue,
+      longueur — persistés dans settings.json et injectés dans le prompt
+      système (le choix de modèle reste la chaîne de repli automatique)
+- [x] Recherche globale (GlobalSearchService) : versets, chants, fanekena,
+      notes
+- [x] Recherche globale : inclure les entrées du dictionnaire (l'écran
+      Rakibolana existe, la recherche globale ne l'interroge pas encore)
 - [x] Historique : liste, ouverture, suppression unitaire et effacement total
 - [ ] Transfert WiFi : TransferActivity, QR, serveur/clients (le serveur de
       contrôle desktop existe, le transfert de fichiers non)
+- [x] Notes : gras / italique / souligné / couleur de segment dans
+      l'éditeur PC (boutons G I S, palette de couleurs, Ctrl+B/I/U),
+      styles conservés ligne par ligne et JSON toujours compatible mobile
 - [x] Détection des références bibliques à l'intérieur des paragraphes
       (`LinkedTextBlock` dans le Mofonaina), même ouverture directe
-- [ ] Annotations de versets (notes libres)
+- [x] Annotations de versets (mots annotés) dans le lecteur desktop
 - [x] Réglages : tailles de texte lecteur/plein écran, numéros de versets,
       « un verset par ligne », mémorisation de la fenêtre (persistés en JSON)
-- [ ] Réglages : thème (mode nuit), langue, à propos
-- [ ] Mofonaina : calendrier (MofonainaCalendarActivity) et liste annuelle
-- [ ] Aina sy Fahasalamana (AinaOfDayActivity, AinaMofonainaRepository)
+- [x] Réglages : thème clair/sombre (mode nuit) et page « À propos »
+      (palette de ressources DynamicResource, appliquée à chaud) — restent la
+      langue et l'écran de réglages Android complets
+- [x] Mofonaina : calendrier (MofonainaCalendarActivity) et liste annuelle
+      (fenêtre dédiée, modes Mofonaina / Perikopa)
+- [x] Aina sy Fahasalamana (AinaOfDayActivity, AinaMofonainaRepository)
 - [ ] Widgets : sans objet sur desktop
+
+## 8. PowerPoint habillé + contrôleur de présentation (passe du 14/12/2026)
+
+Fait :
+- [x] Image de fond en vrai fond de diapositive (blipFill), voile de lisibilité
+      réglable dans le modèle (ProjectionStyle.ImageVeil)
+- [x] Transitions entre diapositives : fondu, glissement, balayage, cercle,
+      zoom, aucune — choisies dans le panneau Projection (`Transition`) et
+      écrites dans le .pptx ; mémorisées dans settings.json
+- [x] Texte animé : apparition en fondu au clic dans le PowerPoint
+      (`AnimateText`)
+- [x] Diapositives séparateur : grand titre, couleur d'accent `TitleColor` ;
+      option « Séparateurs » qui insère un séparateur avant chaque étape
+      d'un programme Fandaharana (Litorjia utilise déjà ses sections)
+- [x] Contrôleur flottant (`ProjectionControllerWindow`) : premier / dernier,
+      précédent / suivant, noir, saut par numéro, liste cliquable
+- [x] Page web de contrôle (`/` du serveur 8085, token requis) : flèches,
+      noir, saut de diapositive
+- [x] Actions distantes `first` et `last` acceptées par le serveur
+- [x] Tailles préréglées type PowerPoint : Petite (48 pt · 6 lignes),
+      Moyenne (72 pt · 5 lignes), Grande (100 pt · 4 lignes), Très grande
+      (120 pt · 3 lignes) ; le texte trop long est coupé en plusieurs
+      diapositives ; A− / A+ agrandissent encore après le choix
+- [x] PowerPoint : la taille choisie est écrite telle quelle en points
+      (100 → 100 pt, au lieu de 62 pt avant)
+- [x] Menu de présentation sur l'écran projeté (comme PowerPoint) : bouton
+      discret en bas à droite, grille de toutes les diapositives, un clic
+      saute directement dessus ; Échap ou `G` ouvre/ferme la grille
+
+Reste à faire :
+- [ ] Animation choisie diapositive par diapositive dans l'interface (le modèle
+      `ProjectionSlide.Transition` est prêt, l'écran ne règle que le global)
+- [ ] Autres animations PowerPoint : morphing, apparition mot par mot,
+      trajectoires, durées réglables
+- [ ] Animer aussi la fenêtre de projection desktop (aujourd'hui elle change
+      seulement le texte ; seul le .pptx est animé)
+- [ ] Fond image pris sur le PC (aujourd'hui seulement le dossier `images/`
+      embarqué), et voile réglable depuis l'écran
+- [ ] Formats 4:3 / 16:10 et modèles PowerPoint prédéfinis (Bookman, serif…)
+- [ ] Son ou vidéo de fond dans les diapositives
+- [ ] Importer un .pptx existant pour réutiliser son modèle
+- [ ] Contrôleur web : le serveur n'envoie pas encore la position réelle
+      (le numéro affiché reste « Miandry… »)
+- [ ] Séparateurs pour Litorjia choisis à la main (aujourd'hui seulement les
+      sections de l'arbre)
+- [ ] Vérifier à l'écran l'ouverture du .pptx généré (PowerPoint / LibreOffice)
+      et la validité des balises d'animation, faute de `dotnet` sur cette machine
+- [ ] Re-découper tout de suite le deck déjà affiché quand on change de taille
+      (aujourd'hui le nouveau découpage s'applique à la projection suivante)
+- [ ] Nombre de lignes maximum réglable à la main (5, 6…) et non seulement
+      par les quatre préréglages
 

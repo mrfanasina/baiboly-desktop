@@ -4,8 +4,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Avalonia.Threading;
 using BaibolyDesktop.Data;
 using BaibolyDesktop.Models;
+using BaibolyDesktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -20,8 +22,25 @@ namespace BaibolyDesktop.ViewModels;
 public partial class FihiranaViewModel : ObservableObject
 {
     private readonly WorshipDatabase _db = new();
+    private readonly PlaybackRepository _playbackRepo = new();
+    private readonly AudioPlayer _player = new();
     private List<Song> _allSongs = new();
     private bool _loaded;
+
+    public FihiranaViewModel()
+    {
+        _player.StateChanged += () => Dispatcher.UIThread.Post(() =>
+        {
+            IsPlaying = _player.IsPlaying;
+            PlayerStatus = _player.Status;
+            if (!_player.IsPlaying) PlayingLabel = "";
+        });
+
+        _player.PlaybackEnded += () => Dispatcher.UIThread.Post(() => PlaybackEnded?.Invoke());
+    }
+
+    /// <summary>Un morceau s'est terminé seul (utilisé par la session de programme).</summary>
+    public event Action? PlaybackEnded;
 
     [ObservableProperty] private ObservableCollection<string> _categories = new();
     [ObservableProperty] private string _selectedCategory = "";
@@ -38,6 +57,34 @@ public partial class FihiranaViewModel : ObservableObject
     // ===== Solfa (partition importée dans song_solfa) =====
     [ObservableProperty] private SolfaSheet? _solfa;
     [ObservableProperty] private bool _hasSolfa;
+
+    // ===== Lecture audio (PlaybackService du mobile) =====
+    [ObservableProperty] private ObservableCollection<Playback> _playbacks = new();
+    [ObservableProperty] private Playback? _selectedPlayback;
+    [ObservableProperty] private bool _isPlaying;
+    [ObservableProperty] private string _playingLabel = "";
+    [ObservableProperty] private string _playerStatus = "";
+    [ObservableProperty] private bool _isDownloading;
+
+    public bool HasPlaybacks => Playbacks.Count > 0;
+    public bool HasPlayer => IsPlaying || PlayerStatus.Length > 0;
+    public bool CanPlayInternally => _player.CanPlayInternally;
+
+    /// <summary>Le mini-lecteur global s'affiche pendant la lecture audio.</summary>
+    public bool ShowMiniPlayer => IsPlaying && PlayingLabel.Length > 0;
+
+    partial void OnPlaybacksChanged(ObservableCollection<Playback> value) =>
+        OnPropertyChanged(nameof(HasPlaybacks));
+
+    partial void OnIsPlayingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasPlayer));
+        OnPropertyChanged(nameof(ShowMiniPlayer));
+    }
+
+    partial void OnPlayingLabelChanged(string value) =>
+        OnPropertyChanged(nameof(ShowMiniPlayer));
+    partial void OnPlayerStatusChanged(string value) => OnPropertyChanged(nameof(HasPlayer));
 
     // ===== Confort de lecture (boutons A- / A+) =====
     [ObservableProperty] private double _songFontSize = 30;
@@ -240,6 +287,7 @@ public partial class FihiranaViewModel : ObservableObject
             Solfa = _db.GetSolfa(song.Id);
             HasSolfa = Solfa is not null && Solfa.Lines.Count > 0;
             SongIndex = _allSongs.FindIndex(s => s.Id == song.Id);
+            LoadPlaybacks(song);
             Status = "";
         }
         catch (Exception ex)
@@ -297,9 +345,141 @@ public partial class FihiranaViewModel : ObservableObject
         return true;
     }
 
+    // =========================================================
+    // AUDIO
+    // =========================================================
+
+    private void LoadPlaybacks(Song song)
+    {
+        _player.Stop();
+        Playbacks = new ObservableCollection<Playback>(
+            _playbackRepo.GetAll(song.Category, song.Number));
+        SelectedPlayback = Playbacks.FirstOrDefault();
+        PlayerStatus = Playbacks.Count == 0
+            ? "Tsy misy feo voatahiry — alaina amin'ny serveur na ampidirina."
+            : "";
+        PlayingLabel = "";
+    }
+
+    [RelayCommand]
+    private void PlayPlayback(Playback? playback)
+    {
+        playback ??= SelectedPlayback;
+        if (playback is null)
+        {
+            PlayerStatus = "Tsy misy feo voafidy.";
+            return;
+        }
+
+        SelectedPlayback = playback;
+        var title = SelectedSong is null
+            ? playback.DisplayLabel(0)
+            : $"{SongTitle} · {playback.DisplayLabel(0)}";
+        _player.Play(playback.FilePath, title);
+        PlayingLabel = _player.IsPlaying ? title : "";
+        PlayerStatus = _player.Status;
+        IsPlaying = _player.IsPlaying;
+    }
+
+    /// <summary>
+    /// Ouvre un hira par son libellé et joue sa première version audio,
+    /// sans changer de page (session de programme).
+    /// </summary>
+    public bool PlaySongLabel(string? label)
+    {
+        if (!TryOpenLabel(label)) return false;
+
+        var playback = Playbacks.FirstOrDefault();
+        if (playback is null)
+        {
+            PlayerStatus = "Tsy misy feo voatahiry ho an'ity hira ity.";
+            return false;
+        }
+
+        PlayPlayback(playback);
+        return IsPlaying;
+    }
+
+    [RelayCommand]
+    private void StopPlayback()
+    {
+        _player.Stop();
+        IsPlaying = false;
+        PlayingLabel = "";
+        PlayerStatus = "";
+    }
+
+    /// <summary>Télécharge la version serveur, l'enregistre et la joue.</summary>
+    [RelayCommand]
+    private async Task PlayServerAsync()
+    {
+        if (SelectedSong is null || IsDownloading) return;
+
+        var placeholder = new Playback
+        {
+            Category = SelectedSong.Category,
+            Number = SelectedSong.Number,
+            Title = SelectedSong.DisplayTitle,
+            Source = Playback.SourceServer,
+            Label = "Serveur"
+        };
+
+        IsDownloading = true;
+        PlayerStatus = "Maka ny feo amin'ny serveur…";
+        try
+        {
+            var path = await _playbackRepo.DownloadAsync(placeholder);
+            _playbackRepo.Add(placeholder.Category, placeholder.Number, placeholder.Title,
+                path, Playback.SourceServer, "Serveur");
+            LoadPlaybacks(SelectedSong);
+            SelectedPlayback = Playbacks.FirstOrDefault();
+            PlayPlayback(SelectedPlayback);
+            PlayerStatus = "Voatahiry ny feo avy amin'ny serveur.";
+        }
+        catch (Exception ex)
+        {
+            PlayerStatus = "Tsy afaka naka ny feo : " + ex.Message;
+        }
+        finally
+        {
+            IsDownloading = false;
+        }
+    }
+
+    /// <summary>Importe un fichier audio choisi sur le PC.</summary>
+    public void ImportPlayback(string sourcePath)
+    {
+        if (SelectedSong is null) return;
+        try
+        {
+            var path = _playbackRepo.ImportFile(sourcePath, SelectedSong.Category, SelectedSong.Number);
+            _playbackRepo.Add(SelectedSong.Category, SelectedSong.Number,
+                SelectedSong.DisplayTitle, path, Playback.SourceLocal,
+                Path.GetFileNameWithoutExtension(sourcePath));
+            LoadPlaybacks(SelectedSong);
+            SelectedPlayback = Playbacks.FirstOrDefault();
+            PlayerStatus = "Nampidirina ny fichier : " + Path.GetFileName(sourcePath);
+        }
+        catch (Exception ex)
+        {
+            PlayerStatus = "Tsy afaka nampiditra : " + ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void RemovePlayback(Playback? playback)
+    {
+        if (playback is null) return;
+        if (IsPlaying && PlayingLabel.StartsWith(SongTitle, StringComparison.Ordinal))
+            StopPlayback();
+        _playbackRepo.Remove(playback.Id);
+        if (SelectedSong is not null) LoadPlaybacks(SelectedSong);
+    }
+
     [RelayCommand]
     private void CloseSong()
     {
+        _player.Stop();
         SelectedSong = null;
         Verses = new ObservableCollection<SongVerse>();
         Authors = "";

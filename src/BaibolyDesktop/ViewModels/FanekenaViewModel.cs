@@ -45,6 +45,22 @@ public partial class FanekenaViewModel : ObservableObject
         if (creed is not null) Selected = creed;
     }
 
+    /// <summary>Ouvre un fanekena par son code ("v1", "v2"…), depuis un programme.</summary>
+    public bool OpenByCode(string? code)
+    {
+        EnsureLoaded();
+        var target = (code ?? "").Trim();
+        if (target.Length == 0) return false;
+
+        var creed = Creeds.FirstOrDefault(c =>
+                        string.Equals(c.Code, target, System.StringComparison.OrdinalIgnoreCase))
+                    ?? Creeds.FirstOrDefault(c => c.Badge == target);
+        if (creed is null) return false;
+
+        Selected = creed;
+        return true;
+    }
+
     [RelayCommand]
     private void Close() => Selected = null;
 

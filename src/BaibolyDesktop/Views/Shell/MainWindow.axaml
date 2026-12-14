@@ -9,8 +9,14 @@
         xmlns:fanekena="using:BaibolyDesktop.Views.Fanekena"
         xmlns:mofonaina="using:BaibolyDesktop.Views.Mofonaina"
         xmlns:history="using:BaibolyDesktop.Views.History"
+        xmlns:notes="using:BaibolyDesktop.Views.Notes"
+        xmlns:fandaharana="using:BaibolyDesktop.Views.Fandaharana"
+        xmlns:litorjia="using:BaibolyDesktop.Views.Litorjia"
+        xmlns:aina="using:BaibolyDesktop.Views.Aina"
+        xmlns:dictionary="using:BaibolyDesktop.Views.Dictionary"
         xmlns:settings="using:BaibolyDesktop.Views.Settings"
         xmlns:reader="using:BaibolyDesktop.Views.Reader"
+        xmlns:vm="using:BaibolyDesktop.ViewModels"
         mc:Ignorable="d"
         x:Class="BaibolyDesktop.Views.Shell.MainWindow"
         Title="Baiboly"
@@ -19,7 +25,7 @@
         MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         FontSize="15"
-        Background="#E9EEF3">
+        Background="{DynamicResource SurfacePage}">
 
     <Window.Styles>
         <StyleInclude Source="avares://BaibolyDesktop/Views/Shared/Styles.axaml" />
@@ -32,7 +38,7 @@
         <Image Source="{Binding BackgroundImageUri}"
                Stretch="UniformToFill" Opacity="0.90"
                IsHitTestVisible="False" />
-        <Border Background="#A0F2F5F7" IsHitTestVisible="False" />
+        <Border Background="{DynamicResource SurfaceVeil}" IsHitTestVisible="False" />
 
         <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
         <!-- ================= SIDEBAR GAUCHE ================= -->
@@ -65,7 +71,7 @@
 
                         <Path Grid.Column="2" Classes="navIcon"
                             Data="{StaticResource IcoChevronLeftLine}"
-                            Stroke="#8A8578" Width="16" Height="16"
+                            Stroke="{DynamicResource TextMuted}" Width="16" Height="16"
                             HorizontalAlignment="Right" VerticalAlignment="Center"
                             IsVisible="{Binding SidebarOpen}" />
                     </Grid>
@@ -121,13 +127,35 @@
                                 </StackPanel>
                             </Grid>
                         </Button>
-                        <Button Classes="nav" Classes.active="{Binding Is}"
-                                Command="{Binding GoFanekenaCommand}" ToolTip.Tip="Fanekena">
+                        <Button Classes="nav" Classes.active="{Binding IsFandaharana}"
+                                Command="{Binding GoFandaharanaCommand}" ToolTip.Tip="Fandaharana">
                             <Grid>
                                 <Border Classes="navMark" />
                                 <StackPanel Classes="navContent">
-                                    <Path Classes="navIcon" Data="{StaticResource IcoBook}" />
-                                    <TextBlock Classes="navLabel" Text="Fanekena" VerticalAlignment="Center" />
+                                    <Path Classes="navIcon" Data="{StaticResource IcoListLine}" />
+                                    <TextBlock Classes="navLabel" Text="Fandaharana" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsLitorjia}"
+                                Command="{Binding GoLitorjiaCommand}" ToolTip.Tip="Litorjia">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoChurchLine}" />
+                                    <TextBlock Classes="navLabel" Text="Litorjia" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsDictionary}"
+                                Command="{Binding GoDictionaryCommand}" ToolTip.Tip="Rakibolana">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoDictionaryLine}" />
+                                    <TextBlock Classes="navLabel" Text="Rakibolana" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
                         </Button>
@@ -143,7 +171,7 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Classes="sep" Background="#22000000" Margin="12,14,12,4" />
+                        <Border Height="1" Classes="sep" Background="{DynamicResource BorderSep}" Margin="12,14,12,4" />
 
                         <Button Classes="nav" Classes.active="{Binding IsMofonaina}"
                                 Command="{Binding GoMofonainaCommand}" ToolTip.Tip="Mofonaina">
@@ -156,6 +184,17 @@
                             </Grid>
                         </Button>
 
+                        <Button Classes="nav" Classes.active="{Binding IsAina}"
+                                Command="{Binding GoAinaCommand}" ToolTip.Tip="Aina sy Fahasalamana">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoHeartLine}" />
+                                    <TextBlock Classes="navLabel" Text="Aina" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
                         <Button Classes="nav" Command="{Binding OpenAiChatCommand}"
                                 ToolTip.Tip="Fanazavana IA (Ctrl+I)">
                             <Grid>
@@ -163,6 +202,18 @@
                                 <StackPanel Classes="navContent">
                                     <Path Classes="navIcon" Data="{StaticResource IcoSparkLine}" />
                                     <TextBlock Classes="navLabel" Text="Fanazavana IA" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="nav" Classes.active="{Binding IsNotes}"
+                                Command="{Binding GoNotesCommand}" ToolTip.Tip="Fanamarihana (Ctrl+N)">
+                            <Grid>
+                                <Border Classes="navMark" />
+                                <StackPanel Classes="navContent">
+                                    <Path Classes="navIcon" Data="{StaticResource IcoNoteLine}"
+                                          Fill="{DynamicResource TextSecondary}" Stroke="Transparent" />
+                                    <TextBlock Classes="navLabel" Text="Fanamarihana" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
                         </Button>
@@ -189,7 +240,7 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Classes="sep" Background="#22000000" Margin="12,14,12,4" />
+                        <Border Height="1" Classes="sep" Background="{DynamicResource BorderSep}" Margin="12,14,12,4" />
 
                         <Button Classes="nav" Click="OnQrClick"
                                 ToolTip.Tip="Asehoy ny code QR ho an'ny finday">
@@ -212,7 +263,7 @@
                         <Ellipse Width="8" Height="8" Fill="#E9A15B" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Classes="navLabel"
                                 Text="{Binding Status}" FontSize="11"
-                                Foreground="#6E7B75" Margin="10,0,0,0"
+                                Foreground="{DynamicResource TextSecondary}" Margin="10,0,0,0"
                                 VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis" />
                     </Grid>
@@ -229,15 +280,54 @@
             <fihirana:FihiranaView IsVisible="{Binding IsFihirana}" />
             <fanekena:FanekenaView IsVisible="{Binding IsFanekena}" />
             <mofonaina:MofonainaView IsVisible="{Binding IsMofonaina}" />
+            <notes:NotesView IsVisible="{Binding IsNotes}" />
+            <fandaharana:FandaharanaView IsVisible="{Binding IsFandaharana}" />
+            <litorjia:LitorjiaView IsVisible="{Binding IsLitorjia}" />
+            <aina:AinaView IsVisible="{Binding IsAina}" />
+            <dictionary:DictionaryView IsVisible="{Binding IsDictionary}" />
             <history:HistoryView IsVisible="{Binding IsHistory}" />
             <settings:SettingsView IsVisible="{Binding IsSettings}" />
         </Grid>
 
         <!-- ================= PANNEAU PROJECTION (bas, fermé par défaut) ================= -->
-        <StackPanel Grid.Row="1" Grid.Column="1" Background="#D9F2F5F7">
+        <StackPanel Grid.Row="1" Grid.Column="1" Background="{DynamicResource SurfaceVeilThin}">
+            <!-- ===== Mini-lecteur global : reste visible sur toutes les pages ===== -->
+            <Border IsVisible="{Binding Fihirana.ShowMiniPlayer}"
+                    BorderBrush="{DynamicResource BorderSep}" BorderThickness="0,0.5,0,0"
+                    Background="{DynamicResource SurfaceVeilThin}">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,6">
+                    <Path Classes="icon" Data="{StaticResource IcoMusic}"
+                          Fill="#C40E5A" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost" Margin="10,0"
+                            HorizontalAlignment="Left" Padding="8,4"
+                            Command="{Binding OpenPlayingSongCommand}"
+                            ToolTip.Tip="Sokafy ny hira eo amin'ny Fihirana">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Mihira :" Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Fihirana.PlayingLabel}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       VerticalAlignment="Center"
+                                       MaxWidth="560" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="ghost" Padding="10,4"
+                            Command="{Binding Fihirana.StopPlaybackCommand}"
+                            ToolTip.Tip="Ajanona ny feo">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icon" Data="{StaticResource IcoClose}"
+                                  Fill="{DynamicResource TextPrimary}" />
+                            <TextBlock Text="Ajanona" Foreground="{DynamicResource TextPrimary}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
             <Border BorderBrush="#E4DED0" BorderThickness="0,0.5,0,0"
                     IsVisible="{Binding ProjectionPanelOpen}">
-                <Grid ColumnDefinitions="150,*,Auto" Margin="14,10">
+              <StackPanel>
+                <Grid ColumnDefinitions="150,*,Auto" Margin="14,10,14,6">
                     <!-- Mini aperçu de ce qui est projeté -->
                     <Border Background="#24312F" CornerRadius="6" Padding="8" Height="84"
                             VerticalAlignment="Center">
@@ -255,7 +345,7 @@
                                    FontSize="14" Foreground="#312c24" />
                         <TextBlock Text="Aperçu de l'écran projeté" FontSize="12"
                                    Foreground="#7b786e" />
-                        <TextBlock Text="{Binding Status}" FontSize="12" Foreground="#8A8578"
+                        <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource TextMuted}"
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -264,25 +354,25 @@
                         <Button Classes="ghost" Padding="7,5"
                                 Command="{Binding Projection.PreviousCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
-                                <TextBlock Text="Teo aloha" Foreground="#24312F"
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="Teo aloha" Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button Classes="ghost" Padding="7,5"
                                 Command="{Binding Projection.NextCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="Manaraka" Foreground="#24312F"
+                                <TextBlock Text="Manaraka" Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
                                 <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
-                                      Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                                      Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
                             </StackPanel>
                         </Button>
                         <Button Classes="ghost" Padding="7,5"
                                 Command="{Binding Projection.BlankCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#24312F" />
-                                <TextBlock Text="Mainty" Foreground="#24312F"
+                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="Mainty" Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -295,26 +385,187 @@
                         </Button>
                     </StackPanel>
                 </Grid>
+
+                <!-- ===== Réglages de la projection : mode, source, texte, fond ===== -->
+                <Border BorderBrush="{DynamicResource BorderSep}" BorderThickness="0,1,0,0"
+                        Padding="14,8,14,10" Background="{DynamicResource SurfaceVeilThin}">
+                    <StackPanel Spacing="7">
+
+                        <!-- Mode culte / lecture + programmes -->
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Projection.ModeLabel}"
+                                       FontSize="12" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextAccent}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="{Binding Projection.PositionLabel}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ComboBox Width="250" Margin="0,0,8,0"
+                                      ItemsSource="{Binding ProjectionPrograms}"
+                                      SelectedItem="{Binding SelectedProjectionSource, Mode=TwoWay}"
+                                      ToolTip.Tip="Programme du culte (Litorjia / Fandaharana)">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Classes="primary" Padding="10,5" Margin="0,0,6,0"
+                                    Command="{Binding ProjectCulteProgramCommand}"
+                                    ToolTip.Tip="Projeter tout le programme (mode culte)">
+                                <TextBlock Text="Projeter le culte" Foreground="#FFFFFF" />
+                            </Button>
+                            <Button Classes="ghost" Padding="10,5"
+                                    Command="{Binding ExportPowerPointCommand}"
+                                    ToolTip.Tip="Enregistrer la projection en PowerPoint">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Path Classes="icon" Data="{StaticResource IcoFileLine}"
+                                          Fill="{DynamicResource TextPrimary}" />
+                                    <TextBlock Text="PowerPoint" Foreground="{DynamicResource TextPrimary}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+
+                        <!-- Texte personnalisable, sur la diapositive courante -->
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Classes="ghost" Padding="9,3" Margin="0,0,4,0" Content="A−"
+                                    Command="{Binding Projection.DecreaseFontCommand}"
+                                    ToolTip.Tip="Kely kokoa ny soratra (ity diapositive)" />
+                            <Button Classes="ghost" Padding="9,3" Margin="0,0,10,0" Content="A+"
+                                    Command="{Binding Projection.IncreaseFontCommand}"
+                                    ToolTip.Tip="Lehibe kokoa ny soratra (ity diapositive)" />
+
+                            <ComboBox Width="135" Margin="0,0,6,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.FontChoices}"
+                                      SelectedItem="{Binding Projection.FontFamilyName, Mode=TwoWay}"
+                                      ToolTip.Tip="Police du texte" />
+
+                            <ToggleButton Margin="0,0,6,0" Padding="9,3"
+                                          IsChecked="{Binding Projection.IsBold, Mode=TwoWay}"
+                                          ToolTip.Tip="Gras">
+                                <TextBlock Text="B" FontWeight="Bold" />
+                            </ToggleButton>
+
+                            <ComboBox Width="150" Margin="0,0,6,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.TextColorChoices}"
+                                      SelectedItem="{Binding Projection.TextColor, Mode=TwoWay}"
+                                      ToolTip.Tip="Couleur du texte">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Width="14" Height="14" CornerRadius="3"
+                                                    Background="{Binding Brush}"
+                                                    BorderBrush="{DynamicResource BorderSoft}"
+                                                    BorderThickness="1" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <ComboBox Width="190" Margin="0,0,8,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.BackdropChoices}"
+                                      SelectedItem="{Binding Projection.Backdrop, Mode=TwoWay}"
+                                      ToolTip.Tip="Fond : couleur ou image">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Width="14" Height="14" CornerRadius="3"
+                                                    Background="{Binding Brush}"
+                                                    BorderBrush="{DynamicResource BorderSoft}"
+                                                    BorderThickness="1" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <CheckBox Content="Réf." Margin="0,0,4,0"
+                                      IsChecked="{Binding Projection.ShowReference, Mode=TwoWay}"
+                                      ToolTip.Tip="Afficher la référence en haut" />
+
+                            <Button Classes="ghost" Padding="8,3"
+                                    Command="{Binding Projection.ResetCurrentStyleCommand}"
+                                    ToolTip.Tip="Naverina ny réglages an'ity diapositive ity">
+                                <TextBlock Text="↺" FontSize="15" />
+                            </Button>
+                        </WrapPanel>
+
+                        <!-- Taille du texte (préréglages type PowerPoint) + animation -->
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Taille" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox Width="230" Margin="0,0,10,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.SizePresets}"
+                                      SelectedItem="{Binding Projection.SizePreset, Mode=TwoWay}"
+                                      ToolTip.Tip="Taille du texte et nombre de lignes maximum par diapositive">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="Animation" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox Width="160" Margin="0,0,10,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.TransitionChoices}"
+                                      SelectedItem="{Binding Projection.Transition, Mode=TwoWay}"
+                                      ToolTip.Tip="Animation entre deux diapositives (ici et dans le PowerPoint)">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <CheckBox Content="Texte animé" Margin="0,0,10,0"
+                                      IsChecked="{Binding Projection.AnimateText, Mode=TwoWay}"
+                                      ToolTip.Tip="Le texte apparaît en fondu au clic dans le PowerPoint" />
+
+                            <CheckBox Content="Séparateurs" Margin="0,0,10,0"
+                                      IsChecked="{Binding Projection.Separators, Mode=TwoWay}"
+                                      ToolTip.Tip="Une diapositive séparateur avant chaque étape du programme" />
+
+                            <Button Classes="ghost" Padding="9,4"
+                                    Command="{Binding OpenProjectionControllerCommand}"
+                                    ToolTip.Tip="Petit contrôleur flottant : avancer, sauter, noir">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                          Fill="Transparent" Stroke="{DynamicResource TextPrimary}"
+                                          StrokeThickness="2" />
+                                    <TextBlock Text="Contrôleur" Foreground="{DynamicResource TextPrimary}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+              </StackPanel>
             </Border>
 
             <!-- Barre d'état : ouverture/fermeture de la projection -->
-            <Border Height="34" Padding="10,0" Background="#D9F2F5F7">
+            <Border Height="34" Padding="10,0" Background="{DynamicResource SurfaceVeilThin}">
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                     <Button Classes="ghost" Padding="4,3"
                             Command="{Binding ToggleProjectionPanelCommand}"
                             ToolTip.Tip="Hamoha / hanidy ny projection">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="#24312F" />
-                            <TextBlock Text="Projection" Foreground="#24312F"
+                            <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="{DynamicResource TextPrimary}" />
+                            <TextBlock Text="Projection" Foreground="{DynamicResource TextPrimary}"
                                        VerticalAlignment="Center" />
                             <Path Classes="icon" Data="{StaticResource IcoChevronDown}"
-                                  Fill="#6E7B75" />
+                                  Fill="{DynamicResource TextSecondary}" />
                         </StackPanel>
                     </Button>
                     <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="12"
-                               Foreground="#6E7B75" VerticalAlignment="Center" Margin="10,0" />
+                               Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0" />
                     <TextBlock Grid.Column="3" Text="{Binding Projection.Reference}" FontSize="12"
-                               Foreground="#8A8578" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
                 </Grid>
             </Border>
         </StackPanel>

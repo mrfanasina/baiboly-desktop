@@ -28,6 +28,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <!-- Lecture directe de baiboly_mg.db : le MÊME fichier SQLite que l'app Android -->
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.4" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,6 +42,8 @@
     <!-- La base embarquée est copiée à côté de l'exécutable : l'app
          fonctionne aussi hors du dépôt (dotnet run et publication). -->
     <None Include="..\..\data\baiboly_mg.db" Link="data/baiboly_mg.db" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Livret « Aina sy Fahasalamana » (même JSON que les assets Android) -->
+    <None Include="..\..\data\mofonaina.json" Link="data/mofonaina.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

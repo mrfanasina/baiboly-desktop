@@ -73,6 +73,8 @@
     <StreamGeometry x:Key="IcoHomeLine">M3,10.5 L12,3 L21,10.5 L21,20 C21,20.55 20.55,21 20,21 L15,21 L15,15 L9,15 L9,21 L4,21 C3.45,21 3,20.55 3,20 Z</StreamGeometry>
     <StreamGeometry x:Key="IcoBookLine">M12,7 L12,21 M3,18 C2.45,18 2,17.55 2,17 L2,4 C2,3.45 2.45,3 3,3 L8,3 C10.21,3 12,4.79 12,7 C12,4.79 13.79,3 16,3 L21,3 C21.55,3 22,3.45 22,4 L22,17 C22,17.55 21.55,18 21,18 L15,18 C13.34,18 12,19.34 12,21 C12,19.34 10.66,18 9,18 Z</StreamGeometry>
     <StreamGeometry x:Key="IcoMusicLine">M9,18 L9,5 L21,3 L21,16 M9,18 C9,19.66 7.66,21 6,21 C4.34,21 3,19.66 3,18 C3,16.34 4.34,15 6,15 C7.66,15 9,16.34 9,18 Z M21,16 C21,17.66 19.66,19 18,19 C16.34,19 15,17.66 15,16 C15,14.34 16.34,13 18,13 C19.66,13 21,14.34 21,16 Z</StreamGeometry>
+    <!-- Repris de ic_note.xml (mobile) : trois lignes + une ligne courte -->
+    <StreamGeometry x:Key="IcoNoteLine">M14,17 L4,17 L4,19 L14,19 Z M20,9 L4,9 L4,11 L20,11 Z M4,15 L20,15 L20,13 L4,13 Z M4,5 L4,7 L20,7 L20,5 Z</StreamGeometry>
     <StreamGeometry x:Key="IcoFileLine">M14,3 L6,3 C4.9,3 4,3.9 4,5 L4,19 C4,20.1 4.9,21 6,21 L18,21 C19.1,21 20,20.1 20,19 L20,9 Z M14,3 L14,9 L20,9 M8,13 L16,13 M8,17 L14,17</StreamGeometry>
     <StreamGeometry x:Key="IcoSearchLine">M11,4 C14.87,4 18,7.13 18,11 C18,14.87 14.87,18 11,18 C7.13,18 4,14.87 4,11 C4,7.13 7.13,4 11,4 Z M16.5,16.5 L21,21</StreamGeometry>
     <StreamGeometry x:Key="IcoFlameLine">M12,3 C13,7 17,8.5 17,13 C17,15.76 14.76,18 12,18 C9.24,18 7,15.76 7,13 C7,11 8,10 9,9 C9,11 10,12 11,12 C11,9 10,6 12,3 Z</StreamGeometry>
@@ -82,6 +84,14 @@
     <StreamGeometry x:Key="IcoQrLine">M3,3 L10,3 L10,10 L3,10 Z M5,5 L5,8 L8,8 L8,5 Z M14,3 L21,3 L21,10 L14,10 Z M16,5 L16,8 L19,8 L19,5 Z M3,14 L10,14 L10,21 L3,21 Z M5,16 L5,19 L8,19 L8,16 Z M14,14 L17,14 L17,17 L14,17 Z M19,14 L21,14 M19,17 L21,17 L21,21 M14,19 L17,19 L17,21</StreamGeometry>
     <StreamGeometry x:Key="IcoChevronLeftLine">M15,6 L9,12 L15,18</StreamGeometry>
     <StreamGeometry x:Key="IcoChevronRightLine">M9,6 L15,12 L9,18</StreamGeometry>
+    <!-- Fandaharana : liste ordonnée d'items -->
+    <StreamGeometry x:Key="IcoListLine">M9,6 L21,6 M9,12 L21,12 M9,18 L21,18 M3.5,6 L4.5,6 M3.5,12 L4.5,12 M3.5,18 L4.5,18</StreamGeometry>
+    <!-- Litorjia : édifice du culte -->
+    <StreamGeometry x:Key="IcoChurchLine">M12,2 L12,7 M9.5,4.5 L14.5,4.5 M4,21 L4,12 L12,7.5 L20,12 L20,21 Z M9.5,21 L9.5,16 L14.5,16 L14.5,21</StreamGeometry>
+    <!-- Aina sy Fahasalamana : cœur -->
+    <StreamGeometry x:Key="IcoHeartLine">M12,20.5 C12,20.5 3,14.8 3,8.7 C3,5.6 5.5,3.5 8,3.5 C10,3.5 11.2,4.7 12,6 C12.8,4.7 14,3.5 16,3.5 C18.5,3.5 21,5.6 21,8.7 C21,14.8 12,20.5 12,20.5 Z</StreamGeometry>
+    <!-- Dictionnaire : livre ouvert avec entrées -->
+    <StreamGeometry x:Key="IcoDictionaryLine">M4,4 L10,4 C11.7,4 12,4.8 12,6 C12,4.8 12.3,4 14,4 L20,4 L20,19 L14,19 C12.6,19 12,19.6 12,21 C12,19.6 11.4,19 10,19 L4,19 Z M7,8 L10,8 M7,12 L10,12 M14,8 L17,8 M14,12 L17,12</StreamGeometry>
     <!-- Croix du logo (tracé plein, pas d'emoji) -->
     <StreamGeometry x:Key="IcoCross">M9,2 L15,2 L15,9 L22,9 L22,15 L15,15 L15,22 L9,22 L9,15 L2,15 L2,9 L9,9 Z</StreamGeometry>
 </ResourceDictionary>

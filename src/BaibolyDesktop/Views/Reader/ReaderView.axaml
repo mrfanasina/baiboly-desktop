@@ -5,47 +5,47 @@
              mc:Ignorable="d"
              x:Class="BaibolyDesktop.Views.Reader.ReaderView">
         <!-- ================= LECTURE PLEIN ÉCRAN (texte seul) ================= -->
-        <Grid Background="#FFFFFF">
+        <Grid Background="{DynamicResource SurfaceCard}">
             <Grid RowDefinitions="Auto,*">
-                <Border Background="#FFFFFF" BorderBrush="#E2DCCE"
+                <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
                         BorderThickness="0,0,0,1" Padding="4,4">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
                         <Button Classes="ghost" Command="{Binding CloseFullscreenCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Path Classes="icon" Data="{StaticResource IcoArrowLeft}"
-                                      Fill="#24312F" />
-                                <TextBlock Text="Hiverina" Foreground="#24312F"
+                                      Fill="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="Hiverina" Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <TextBlock Grid.Column="1" Text="{Binding ReadingReference}"
-                                   FontSize="18" FontWeight="Bold" Foreground="#24312F"
+                                   FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Classes="ghost" Margin="0,0,6,0"
                                 Command="{Binding PreviousReadingChapterCommand}"
                                 IsEnabled="{Binding CanGoPreviousChapter}"
                                 ToolTip.Tip="Toko teo aloha">
-                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="{DynamicResource TextPrimary}" />
                         </Button>
                         <Button Grid.Column="3" Classes="ghost" Margin="0,0,10,0"
                                 Command="{Binding NextReadingChapterCommand}"
                                 IsEnabled="{Binding CanGoNextChapter}"
                                 ToolTip.Tip="Toko manaraka">
                             <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
-                                  Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                                  Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
                         </Button>
                         <Button Grid.Column="4" Classes="ghost" Width="42"
                                 Margin="0,0,6,0"
                                 Command="{Binding DecreaseReadingFontCommand}"
                                 ToolTip.Tip="Latsaka ny haben'ny soratra">
                             <TextBlock Text="-" FontSize="20" FontWeight="Bold"
-                                       Foreground="#24312F" />
+                                       Foreground="{DynamicResource TextPrimary}" />
                         </Button>
                         <Button Grid.Column="5" Classes="ghost" Width="42"
                                 Command="{Binding IncreaseReadingFontCommand}"
                                 ToolTip.Tip="Lehibe kokoa ny soratra">
                             <TextBlock Text="+" FontSize="20" FontWeight="Bold"
-                                       Foreground="#24312F" />
+                                       Foreground="{DynamicResource TextPrimary}" />
                         </Button>
                     </Grid>
                 </Border>
@@ -56,7 +56,7 @@
                             HorizontalAlignment="Center">
                         <TextBlock x:Name="FullscreenText" TextWrapping="Wrap"
                                    FontFamily="Georgia, Liberation Serif, serif"
-                                   Foreground="#24312F"
+                                   Foreground="{DynamicResource TextPrimary}"
                                    Cursor="Hand"
                                    PointerPressed="OnVersePressed" />
                     </Border>

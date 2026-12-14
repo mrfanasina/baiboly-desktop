@@ -13,7 +13,7 @@
                         <StackPanel Spacing="2">
                             <TextBlock Text="FANEKENA" Classes="section" />
                             <TextBlock Text="Fanekem-pinoana" FontSize="26"
-                                       FontWeight="Bold" Foreground="#24312F" />
+                                       FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding Fanekena.Status}"
                                    Classes="muted" VerticalAlignment="Center" />
@@ -28,7 +28,7 @@
                                             CommandParameter="{Binding}">
                                         <Grid ColumnDefinitions="44,*,Auto">
                                             <Border Width="38" Height="38" CornerRadius="19"
-                                                    Background="#EFECE3" VerticalAlignment="Center">
+                                                    Background="{DynamicResource SurfaceSoft}" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Badge}" FontWeight="Bold"
                                                            Foreground="#3F51B5"
                                                            HorizontalAlignment="Center"
@@ -36,7 +36,7 @@
                                             </Border>
                                             <StackPanel Grid.Column="1" Margin="12,0,8,0" Spacing="2">
                                                 <TextBlock Text="{Binding DisplayName}" FontWeight="Bold"
-                                                           Foreground="#24312F" />
+                                                           Foreground="{DynamicResource TextPrimary}" />
                                                 <TextBlock Text="{Binding Preview}" Classes="muted"
                                                            FontSize="12" MaxLines="2"
                                                            TextTrimming="CharacterEllipsis"
@@ -44,7 +44,7 @@
                                             </StackPanel>
                                             <Path Grid.Column="2" Classes="icon"
                                                   Data="{StaticResource IcoChevronRight}"
-                                                  Fill="Transparent" Stroke="#CFC8BA" StrokeThickness="2" />
+                                                  Fill="Transparent" Stroke="{DynamicResource TextMuted}" StrokeThickness="2" />
                                         </Grid>
                                     </Button>
                                 </DataTemplate>
@@ -59,26 +59,26 @@
                         <Button Classes="ghost" Command="{Binding Fanekena.CloseCommand}"
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
-                                <TextBlock Text="Fanekena" Foreground="#24312F" VerticalAlignment="Center" />
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="Fanekena" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="1"
                                     VerticalAlignment="Center">
                             <TextBlock Text="FANEKENA" Classes="section" />
                             <TextBlock Text="{Binding Fanekena.Selected.DisplayName}" FontSize="26"
-                                       FontWeight="Bold" Foreground="#24312F" />
+                                       FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
                         </StackPanel>
                         <Button Grid.Column="2" Classes="ghost" Margin="0,0,6,0"
                                 Command="{Binding Fanekena.PreviousCommand}"
                                 ToolTip.Tip="Fanekena teo aloha">
-                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#24312F" />
+                            <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="{DynamicResource TextPrimary}" />
                         </Button>
                         <Button Grid.Column="3" Classes="ghost" Margin="0,0,6,0"
                                 Command="{Binding Fanekena.NextCommand}"
                                 ToolTip.Tip="Fanekena manaraka">
                             <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
-                                  Fill="Transparent" Stroke="#24312F" StrokeThickness="2" />
+                                  Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
                         </Button>
                         <Button Grid.Column="4" Classes="primary" Click="OnCopyCreedClick">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -96,7 +96,7 @@
                                                  TextAlignment="Justify"
                                                  FontSize="22"
                                                  LineHeight="39"
-                                                 Foreground="#24312F"
+                                                 Foreground="{DynamicResource TextPrimary}"
                                                  FontFamily="Georgia, Liberation Serif, serif" />
                         </Border>
                     </ScrollViewer>

@@ -25,7 +25,12 @@ Views/
   Search/       recherche plein texte et ouverture de references
   Fihirana/     liste des chants et lecture d'un chant
   Fanekena/     liste et lecture des fanekem-pinoana
-  Mofonaina/    lecture du jour, article, chants et archive
+  Notes/        liste des notes, fenêtre d'édition et aperçu enrichi
+  Fandaharana/  programmes de culte, items et session de lecture
+  Litorjia/     gabarits, arbre du culte, import/export JSON
+  Aina/         méditation quotidienne du livret Aina sy Fahasalamana
+  Dictionary/   dictionnaire biblique, fiche et occurrences
+  Mofonaina/    lecture du jour, article, chants, archive et calendrier
   Reader/       lecteur plein ecran et menu d'un verset
   History/      historique complet
   Settings/     reglages, taille du texte et fond d'ecran
@@ -49,8 +54,22 @@ namespace suit le dossier : `BaibolyDesktop.Views.Bible`, par exemple.
 - `MainViewModel.Background.cs` : choix du fond d'ecran.
 
 Les autres ecrans ont leur propre ViewModel : `FihiranaViewModel`,
-`MofonainaViewModel`, `FanekenaViewModel`, `HistoryViewModel`,
-`ProjectionViewModel` et `AiChatViewModel`.
+`MofonainaViewModel`, `MofonainaCalendarViewModel`, `FanekenaViewModel`,
+`FandaharanaViewModel`, `LitorjiaViewModel`, `AinaViewModel`,
+`DictionaryViewModel`, `HistoryViewModel`, `ProjectionViewModel`,
+`NotesViewModel`, `NoteEditorViewModel` et `AiChatViewModel`.
+
+## Notes
+
+Les notes utilisent `data/baiboly_notes.db`, le meme schema que le mobile
+(`notes`) et le meme JSON de texte enrichi (`Data/RichTextCodec.cs`, miroir
+de `RichTextCodec.java`). Une note peut etre libre ou attachee a un verset
+ou a un hira ; le menu d'un verset et le bouton d'un chant ouvrent
+l'editeur. L'aperçu est rendu par `Controls/NoteRichText.cs`.
+
+Les reglages IA (style, niveau, langue, longueur) sont dans `settings.json`
+et convertis en consignes par `Services/AiPreferences.cs` avant chaque
+appel a Gemini.
 
 ## Navigation
 
@@ -58,7 +77,7 @@ Les autres ecrans ont leur propre ViewModel : `FihiranaViewModel`,
 
 ```text
 0 accueil | 1 Baiboly | 2 recherche | 3 Mofonaina
-4 Fihirana | 5 Fanekena | 6 reglages | 7 historique
+4 Fihirana | 5 Fanekena | 6 reglages | 7 historique | 8 notes
 ```
 
 Le lecteur plein ecran est une surcouche (`IsReaderFullscreen`), pas une
@@ -68,6 +87,21 @@ l'ouverture venait de l'onglet Baiboly, on revient au choix des livres.
 
 Le choix toko / debut / fin reste dans l'onglet Baiboly. Il utilise trois
 listes compactes et un apercu, pas une grille de numeros.
+
+## Projection et PowerPoint
+
+`ProjectionViewModel` porte un deck de `ProjectionSlide` (Models) et l'index
+courant. Deux modes partagent le meme affichage : lecture (un verset, un hira
+ou un fanekena) et culte (tous les items d'un programme Fandaharana / Litorjia,
+construits par `Services/ProjectionDeckBuilder.cs`). Chaque diapositive peut
+surcharger taille, police, couleur, gras et fond (couleur ou image de
+`images/`) ; les valeurs par defaut sont dans `settings.json`
+(`Projection*`).
+
+`Services/PptxWriter.cs` ecrit un vrai `.pptx` 16:9 sans dependance : une
+diapositive par diapositive de projection, meme style et meme fond, texte
+centre avec reduction automatique. Le panneau de projection et les ecrans
+Fihirana / Litorjia / Fandaharana ouvrent le selecteur d'enregistrement.
 
 ## Fond d'ecran
 

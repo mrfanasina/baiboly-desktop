@@ -104,6 +104,32 @@ public class WorshipDatabase
         }
     }
 
+    /// <summary>Recherche dans tous les hira, toutes catégories (recherche globale).</summary>
+    public List<Song> SearchAllSongs(string query, int limit = 30)
+    {
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = SongSelect + "\n" + """
+                WHERE s.lohateny LIKE $q
+                   OR EXISTS (
+                        SELECT 1 FROM verses v
+                        WHERE v.song_id = s.id AND v.tononkira LIKE $q
+                      )
+                ORDER BY s.sokajy, s.laharana
+                LIMIT $limit
+                """;
+            cmd.Parameters.AddWithValue("$q", "%" + query.Trim() + "%");
+            cmd.Parameters.AddWithValue("$limit", limit);
+            return ReadSongs(cmd);
+        }
+        catch
+        {
+            return new List<Song>();
+        }
+    }
+
     /// <summary>Couplets d'un hira, refrain inclus (andininy = 0).</summary>
     public List<SongVerse> GetSongVerses(string songId)
     {
@@ -336,6 +362,46 @@ public class WorshipDatabase
     // =========================
     // FANEKENA
     // =========================
+
+    /// <summary>Fanekena dont le code ou le texte contient la recherche.</summary>
+    public List<Creed> SearchCreeds(string query, int limit = 10)
+    {
+        try
+        {
+            using var db = Open();
+            var cmd = db.CreateCommand();
+            cmd.CommandText = """
+                SELECT id, code, text
+                FROM creeds
+                WHERE language = 'mg'
+                  AND (code LIKE $q OR text LIKE $q)
+                ORDER BY id
+                LIMIT $limit
+                """;
+            cmd.Parameters.AddWithValue("$q", "%" + query.Trim() + "%");
+            cmd.Parameters.AddWithValue("$limit", limit);
+
+            var creeds = new List<Creed>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var code = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                if (!seen.Add(code)) continue;
+                creeds.Add(new Creed
+                {
+                    Id = reader.GetInt32(0),
+                    Code = code,
+                    Text = reader.IsDBNull(2) ? "" : reader.GetString(2)
+                });
+            }
+            return creeds;
+        }
+        catch
+        {
+            return new List<Creed>();
+        }
+    }
 
     /// <summary>Un fanekena par code, en malgache (comme getAllWithText()).</summary>
     public List<Creed> GetCreeds()

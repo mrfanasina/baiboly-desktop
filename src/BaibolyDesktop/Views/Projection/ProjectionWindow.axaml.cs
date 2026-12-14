@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using BaibolyDesktop.Models;
 using BaibolyDesktop.ViewModels;
 
 namespace BaibolyDesktop.Views.Projection;
@@ -15,6 +18,45 @@ public partial class ProjectionWindow : Window
     public ProjectionWindow(ProjectionViewModel projection) : this()
     {
         DataContext = projection;
+    }
+
+    // =====================================================
+    // MENU DES DIAPOSITIVES (comme le mode présentation)
+    // =====================================================
+
+    /// <summary>Ouvre ou ferme la grille de toutes les diapositives.</summary>
+    private void ToggleMenu() => SlideMenu.IsVisible = !SlideMenu.IsVisible;
+
+    private void OnMenuClick(object? sender, RoutedEventArgs e) => ToggleMenu();
+
+    private void OnCloseMenuClick(object? sender, RoutedEventArgs e) =>
+        SlideMenu.IsVisible = false;
+
+    /// <summary>Un clic sur une vignette saute directement à cette diapositive.</summary>
+    private void OnSlideMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ProjectionSlide slide }) return;
+        if (DataContext is ProjectionViewModel projection)
+        {
+            projection.Select(slide.Number - 1);
+            SlideMenu.IsVisible = false;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (e.Key == Key.G)
+        {
+            ToggleMenu();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && SlideMenu.IsVisible)
+        {
+            SlideMenu.IsVisible = false;
+            e.Handled = true;
+        }
     }
 
     protected override void OnOpened(EventArgs e)

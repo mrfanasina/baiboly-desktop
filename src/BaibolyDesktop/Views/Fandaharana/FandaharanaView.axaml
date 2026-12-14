@@ -1,0 +1,298 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             x:Class="BaibolyDesktop.Views.Fandaharana.FandaharanaView">
+    <Grid Margin="12" RowDefinitions="Auto,*">
+
+        <!-- En-tête -->
+        <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+            <StackPanel Spacing="2">
+                <TextBlock Text="FANDAHARANA" Classes="section" />
+                <TextBlock Text="Fandaharana" FontSize="26" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Text="Programmes de culte, dans le même format que le mobile"
+                           Classes="muted" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding FandaharanaPage.HasSelection}">
+                <Button Classes="primary"
+                        Command="{Binding ProjectWorshipProgramCommand}"
+                        CommandParameter="{Binding FandaharanaPage.SelectedProgram}"
+                        ToolTip.Tip="Projeter tout le programme (mode culte)">
+                    <TextBlock Text="Projeter" Foreground="#FFFFFF" />
+                </Button>
+                <Button Classes="ghost"
+                        Command="{Binding PowerPointWorshipProgramCommand}"
+                        CommandParameter="{Binding FandaharanaPage.SelectedProgram}"
+                        ToolTip.Tip="Générer le PowerPoint du programme">
+                    <TextBlock Text="PowerPoint" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="300,*">
+
+            <!-- ===== Liste des programmes ===== -->
+            <Border Classes="card" Padding="14" Margin="0,0,12,0" VerticalAlignment="Top">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="PROGRAMMES" Classes="section" />
+
+                    <ListBox ItemsSource="{Binding FandaharanaPage.Programs}"
+                             SelectedItem="{Binding FandaharanaPage.SelectedProgram, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             MaxHeight="460">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,4" />
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
+                                        BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding DateLabel}"
+                                                       FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Summary}"
+                                                   FontSize="12" Foreground="{DynamicResource TextAccent}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Text="Tsy mbola misy fandaharana."
+                               Classes="muted" FontSize="13"
+                               IsVisible="{Binding !FandaharanaPage.HasPrograms}"
+                               TextWrapping="Wrap" />
+
+                    <Border Height="1" Background="{DynamicResource BorderSep}" />
+
+                    <TextBox Text="{Binding FandaharanaPage.NewProgramName, Mode=TwoWay}"
+                             Watermark="Anaran'ny fandaharana…"
+                             CornerRadius="8" />
+                    <Button Classes="primary" HorizontalAlignment="Stretch"
+                            Command="{Binding FandaharanaPage.CreateProgramCommand}">
+                        <TextBlock Text="Vaovao" Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Détail du programme sélectionné ===== -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
+
+                <Border Classes="card" Padding="16,14" IsVisible="{Binding FandaharanaPage.HasSelection}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="FANDAHARANA VOAFIDY" Classes="section" />
+                            <TextBlock Text="{Binding FandaharanaPage.SelectedTitle}"
+                                       FontSize="22" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding FandaharanaPage.SelectedSummary}"
+                                       Classes="muted" FontSize="13" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                    VerticalAlignment="Center">
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.StartSessionCommand}"
+                                    ToolTip.Tip="Manomboka ny fivoriana">
+                                <TextBlock Text="Atombohy" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.DuplicateProgramCommand}"
+                                    ToolTip.Tip="Adikao ny fandaharana">
+                                <TextBlock Text="Adikao" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.DeleteProgramCommand}"
+                                    ToolTip.Tip="Fafao ny fandaharana">
+                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B4534B" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Renommage -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8,0,0"
+                      IsVisible="{Binding FandaharanaPage.HasSelection}">
+                    <TextBox x:Name="ProgramNameBox" CornerRadius="8"
+                             Text="{Binding FandaharanaPage.SelectedProgram.Name}"
+                             Watermark="Anaran'ny fandaharana" />
+                    <Button Grid.Column="1" Classes="ghost" Margin="8,0,0,0"
+                            Click="OnRenameProgramClick">
+                        <TextBlock Text="Havaozina ny anarana" />
+                    </Button>
+                </Grid>
+
+                <!-- Ajout d'items -->
+                <Border Grid.Row="2" Classes="softcard" Padding="14"
+                        Margin="0,8,0,0" IsVisible="{Binding FandaharanaPage.HasSelection}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="AMPIO SINGA" Classes="section" Foreground="{DynamicResource TextAccentGreen}" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding FandaharanaPage.VerseReference, Mode=TwoWay}"
+                                     Watermark="Andininy (ohatra : Jao 3:16)"
+                                     CornerRadius="8" />
+                            <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0"
+                                    Command="{Binding FandaharanaPage.AddVerseCommand}">
+                                <TextBlock Text="Andininy" Foreground="#FFFFFF" />
+                            </Button>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="110,110,*,Auto">
+                            <ComboBox ItemsSource="{Binding FandaharanaPage.SongCategories}"
+                                      SelectedItem="{Binding FandaharanaPage.SongCategory, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+                            <TextBox Grid.Column="1" Margin="8,0,0,0"
+                                     Text="{Binding FandaharanaPage.SongNumber, Mode=TwoWay}"
+                                     Watermark="Laharana" CornerRadius="8" />
+                            <Button Grid.Column="3" Classes="primary" Margin="8,0,0,0"
+                                    Command="{Binding FandaharanaPage.AddSongCommand}">
+                                <TextBlock Text="Hira" Foreground="#FFFFFF" />
+                            </Button>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <ComboBox ItemsSource="{Binding FandaharanaPage.Creeds}"
+                                      SelectedItem="{Binding FandaharanaPage.CreedChoice, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0"
+                                    Command="{Binding FandaharanaPage.AddCreedCommand}">
+                                <TextBlock Text="Fanekena" Foreground="#FFFFFF" />
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="{Binding FandaharanaPage.Status}" Classes="muted"
+                                   FontSize="13" TextWrapping="Wrap"
+                                   IsVisible="{Binding FandaharanaPage.HasStatus}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Session de lecture -->
+                <Border Grid.Row="3" Classes="card" Background="#24312F" Padding="16,14"
+                        Margin="0,8,0,0" VerticalAlignment="Top"
+                        IsVisible="{Binding FandaharanaPage.IsSession}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="FIVORIANA" Classes="section" Foreground="#E9A15B" />
+                            <TextBlock Text="{Binding FandaharanaPage.SessionItem.DisplayTitle}"
+                                       FontSize="22" Foreground="#F4EFE4"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding FandaharanaPage.SessionItem.Subtitle}"
+                                       FontSize="13" Foreground="#B4B2A9" />
+                            <CheckBox Content="Hira auto (manaraka raha vita)"
+                                      Foreground="#B4B2A9" FontSize="12" Margin="0,6,0,0"
+                                      IsChecked="{Binding FandaharanaPage.AutoAdvance, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FandaharanaPage.SessionCounter}"
+                                       Foreground="#B4B2A9" VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.SessionPreviousCommand}">
+                                <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="#F4EFE4" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.SessionNextCommand}">
+                                <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                      Fill="Transparent" Stroke="#F4EFE4" StrokeThickness="2" />
+                            </Button>
+                            <Button Classes="primary" Command="{Binding FandaharanaPage.SessionOpenCommand}">
+                                <TextBlock Text="Sokafy" Foreground="#FFFFFF" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding FandaharanaPage.EndSessionCommand}">
+                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#F4EFE4" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Items (masqués pendant la session) -->
+                <ScrollViewer Grid.Row="3" Margin="0,8,0,0"
+                              IsVisible="{Binding !FandaharanaPage.IsSession}">
+                    <ItemsControl ItemsSource="{Binding FandaharanaPage.Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
+                                        BorderThickness="1" CornerRadius="12"
+                                        Margin="0,0,0,6" ClipToBounds="True">
+                                    <Grid ColumnDefinitions="5,*,Auto">
+                                        <Border Background="{Binding TypeBrush}" />
+
+                                        <StackPanel Grid.Column="1" Margin="12,10" Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding TypeLabel}"
+                                                           FontSize="12" FontWeight="Bold"
+                                                           Foreground="{Binding TypeBrush}" />
+                                                <TextBlock Text="{Binding Reference}"
+                                                           FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding DisplayTitle}"
+                                                       FontSize="17" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                    Spacing="2" VerticalAlignment="Center"
+                                                    Margin="0,0,8,0">
+                                            <Button Classes="ghost" Padding="7,5"
+                                                    Command="{Binding $parent[UserControl].DataContext.FandaharanaPage.ToggleFavoriteCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Sarobidy">
+                                                <Path Classes="icon" Data="{StaticResource IcoStar}"
+                                                      Fill="Transparent" Stroke="{DynamicResource TextAccent}" />
+                                            </Button>
+                                            <Button Classes="ghost" Padding="7,5"
+                                                    Command="{Binding $parent[UserControl].DataContext.FandaharanaPage.MoveUpCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Miakatra">
+                                                <TextBlock Text="↑" FontSize="16" Foreground="{DynamicResource TextPrimary}" />
+                                            </Button>
+                                            <Button Classes="ghost" Padding="7,5"
+                                                    Command="{Binding $parent[UserControl].DataContext.FandaharanaPage.MoveDownCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Midina">
+                                                <TextBlock Text="↓" FontSize="16" Foreground="{DynamicResource TextPrimary}" />
+                                            </Button>
+                                            <Button Classes="ghost" Padding="7,5"
+                                                    Command="{Binding $parent[UserControl].DataContext.FandaharanaPage.OpenItemCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Sokafy">
+                                                <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                                      Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
+                                            </Button>
+                                            <Button Classes="ghost" Padding="7,5"
+                                                    Command="{Binding $parent[UserControl].DataContext.FandaharanaPage.RemoveItemCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Fafao">
+                                                <Path Classes="icon" Data="{StaticResource IcoClose}"
+                                                      Fill="#B4534B" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

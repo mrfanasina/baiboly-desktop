@@ -30,22 +30,127 @@
                 <Grid Grid.Row="2" RowDefinitions="Auto,*">
                     <TextBlock Text="{Binding SearchStatus}" Classes="muted" Margin="0,0,0,8" />
                     <ScrollViewer Grid.Row="1">
-                        <ItemsControl ItemsSource="{Binding SearchResults}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Classes="result"
-                                            Command="{Binding $parent[Window].DataContext.OpenReferenceCommand}"
-                                            CommandParameter="{Binding Reference}">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding Reference}" FontWeight="Bold"
-                                                       Foreground="#264653" />
-                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
-                                                       Foreground="#24312F" FontSize="17" />
-                                        </StackPanel>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <StackPanel Spacing="14">
+
+                            <!-- Dictionnaire biblique -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasDictionaryResults}">
+                                <TextBlock Text="DIKSIONERA" Classes="section" />
+                                <ItemsControl ItemsSource="{Binding DictionaryResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="result"
+                                                    Command="{Binding $parent[UserControl].DataContext.OpenSearchDictionaryCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{Binding DisplayHeadword}"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimary}" />
+                                                    <TextBlock Text="{Binding Preview}"
+                                                               FontSize="13" Foreground="{DynamicResource TextSecondary}"
+                                                               TextWrapping="Wrap"
+                                                               MaxLines="2"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Versets (bible_fts) -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasSearchResults}">
+                                <TextBlock Text="ANDININY" Classes="section" />
+                                <ItemsControl ItemsSource="{Binding SearchResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="result"
+                                                    Command="{Binding $parent[UserControl].DataContext.OpenReferenceCommand}"
+                                                    CommandParameter="{Binding Reference}">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{Binding Reference}" FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimary}" />
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
+                                                               Foreground="{DynamicResource TextPrimary}" FontSize="17" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Hira -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasSongResults}">
+                                <TextBlock Text="HIRA" Classes="section" />
+                                <ItemsControl ItemsSource="{Binding SongResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="result"
+                                                    Command="{Binding $parent[UserControl].DataContext.OpenSearchSongCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{Binding DisplayTitle}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimary}"
+                                                               TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding FirstVerse}"
+                                                               FontSize="13" Foreground="{DynamicResource TextAccent}"
+                                                               MaxLines="2"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Fanekena -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasCreedResults}">
+                                <TextBlock Text="FANEKENA" Classes="section" />
+                                <ItemsControl ItemsSource="{Binding CreedResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="result"
+                                                    Command="{Binding $parent[UserControl].DataContext.OpenSearchCreedCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{Binding DisplayName}"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimary}" />
+                                                    <TextBlock Text="{Binding Preview}"
+                                                               FontSize="13" Foreground="{DynamicResource TextSecondary}"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Fanamarihana -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasNoteResults}">
+                                <TextBlock Text="FANAMARIHANA" Classes="section" />
+                                <ItemsControl ItemsSource="{Binding NoteResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="result"
+                                                    Command="{Binding $parent[UserControl].DataContext.OpenSearchNoteCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{Binding DisplayTitle}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimary}"
+                                                               TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding DisplaySnippet}"
+                                                               FontSize="13" Foreground="{DynamicResource TextSecondary}"
+                                                               MaxLines="2"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
                     </ScrollViewer>
                 </Grid>
             </Grid>

@@ -1,10 +1,15 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using BaibolyDesktop.Models;
 using BaibolyDesktop.Services;
 using BaibolyDesktop.ViewModels;
 using BaibolyDesktop.Views.Dialogs;
+using BaibolyDesktop.Views.Mofonaina;
+using BaibolyDesktop.Views.Notes;
 using BaibolyDesktop.Views.Projection;
 
 namespace BaibolyDesktop.Views.Shell;
@@ -16,7 +21,9 @@ namespace BaibolyDesktop.Views.Shell;
 public partial class MainWindow : Window
 {
     private ProjectionWindow? _projectionWindow;
+    private ProjectionControllerWindow? _controllerWindow;
     private AiChatWindow? _aiWindow;
+    private MofonainaCalendarWindow? _calendarWindow;
 
     public MainWindow()
     {
@@ -46,8 +53,104 @@ public partial class MainWindow : Window
 
     private void AttachViewModel()
     {
-        if (DataContext is MainViewModel vm)
-            vm.OpenAiRequested += OnOpenAiRequested;
+        if (DataContext is not MainViewModel vm) return;
+        vm.OpenAiRequested += OnOpenAiRequested;
+        vm.OpenNoteRequested += OnOpenNoteRequested;
+        vm.OpenCalendarRequested += OnOpenCalendarRequested;
+        vm.PowerPointRequested += OnPowerPointRequested;
+        vm.ProjectionControllerRequested += OnProjectionControllerRequested;
+    }
+
+    // =====================================================
+    // CONTRÔLEUR DE PROJECTION (petite fenêtre flottante)
+    // =====================================================
+
+    private void OnProjectionControllerRequested()
+    {
+        if (DataContext is not MainViewModel vm) return;
+
+        if (_controllerWindow is { IsVisible: true })
+        {
+            _controllerWindow.Activate();
+            return;
+        }
+
+        _controllerWindow = new ProjectionControllerWindow(vm.Projection);
+        _controllerWindow.Closed += (_, _) => _controllerWindow = null;
+        _controllerWindow.Show(this);
+    }
+
+    // =====================================================
+    // POWERPOINT (enregistrement du deck projeté)
+    // =====================================================
+
+    private async void OnPowerPointRequested()
+    {
+        if (DataContext is MainViewModel vm) await ExportPowerPointAsync(vm);
+    }
+
+    private async Task ExportPowerPointAsync(MainViewModel vm)
+    {
+        if (!vm.Projection.CanExport)
+        {
+            vm.Status = "Tsy misy votoaty azo avadika : projeter un verset, un hira ou un programme.";
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Enregistrer la projection en PowerPoint",
+            SuggestedFileName = vm.Projection.SuggestedFileName,
+            DefaultExtension = "pptx",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("PowerPoint") { Patterns = new[] { "*.pptx" } }
+            }
+        });
+
+        if (file is null) return;
+
+        var path = file.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            vm.Status = "Tsy afaka manoratra any amin'io toerana io.";
+            return;
+        }
+        if (!path.EndsWith(".pptx", StringComparison.OrdinalIgnoreCase)) path += ".pptx";
+
+        vm.Status = vm.Projection.ExportPowerPoint(path, out var error)
+            ? $"PowerPoint vita : {path}"
+            : "Tsy afaka nanoratra ny PowerPoint : " + error;
+    }
+
+    /// <summary>Calendrier / liste annuelle Mofonaina : une seule fenêtre réutilisée.</summary>
+    private void OnOpenCalendarRequested()
+    {
+        if (DataContext is not MainViewModel vm) return;
+
+        if (_calendarWindow is { IsVisible: true })
+        {
+            _calendarWindow.Activate();
+            return;
+        }
+
+        _calendarWindow = new MofonainaCalendarWindow { DataContext = vm.CalendarPage };
+        _calendarWindow.Closed += (_, _) =>
+        {
+            vm.CalendarPage.IsOpen = false;
+            _calendarWindow = null;
+        };
+        _calendarWindow.Show(this);
+    }
+
+    /// <summary>Éditeur de note : note existante ou brouillon vierge.</summary>
+    private async void OnOpenNoteRequested(Note? note)
+    {
+        if (DataContext is not MainViewModel vm) return;
+
+        var window = new NoteEditorWindow(note ?? new Note(), vm.NotesPage.Refresh);
+        await window.ShowDialog(this);
     }
 
     private void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -100,6 +203,10 @@ public partial class MainWindow : Window
                     vm.GoHistoryCommand.Execute(null);
                     e.Handled = true;
                     break;
+                case Key.N:
+                    vm.GoNotesCommand.Execute(null);
+                    e.Handled = true;
+                    break;
                 case Key.OemComma:
                     vm.GoSettingsCommand.Execute(null);
                     e.Handled = true;
@@ -125,6 +232,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (DataContext is MainViewModel main) main.EnsureProjectionSources();
         _projectionWindow = new ProjectionWindow(
             (DataContext as MainViewModel)?.Projection ?? new ProjectionViewModel());
         _projectionWindow.Show();

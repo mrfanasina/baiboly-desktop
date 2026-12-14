@@ -9,18 +9,46 @@
             <StackPanel Spacing="4">
                 <TextBlock Text="RÉGLAGES" Classes="section" />
                 <TextBlock Text="Fampiasana" FontSize="26" FontWeight="Bold"
-                           Foreground="#24312F" />
+                           Foreground="{DynamicResource TextPrimary}" />
                 <TextBlock Text="Ny safidy rehetra eto dia voatahiry ho azy."
                            Classes="muted" />
             </StackPanel>
+
+            <!-- Endrika : thème clair (mazava) ou sombre (maizina) -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoSparkLine}"
+                              Fill="{DynamicResource TextAccentGreen}" />
+                        <TextBlock Text="Endrika" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Ny endrika maizina dia manamora ny famakiana amin'ny alina. Miova avy hatrany ny endriny."
+                               Classes="muted" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding ThemeOptions}"
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Label}" FontSize="14" />
+                                    <TextBlock Text="{Binding Description}" FontSize="11"
+                                               Foreground="{DynamicResource TextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
 
             <!-- Fond d'écran commun à toutes les pages -->
             <Border Classes="card" Padding="20">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Classes="icon" Data="{StaticResource IcoHighlight}" Fill="#355C4A" />
+                        <Path Classes="icon" Data="{StaticResource IcoHighlight}" Fill="{DynamicResource TextAccentGreen}" />
                         <TextBlock Text="Fond d'écran" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="#24312F" VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="Misy ao amin'ny dossier images/ ny sary. Ny safidy dia mihatra amin'ny fandraisana, ny safidin'ny boky sy ny lisitry ny hira."
                                Classes="muted" TextWrapping="Wrap" />
@@ -37,10 +65,10 @@
                         <Grid>
                             <Image Source="{Binding BackgroundImageUri}"
                                    Stretch="UniformToFill" Opacity="0.9" />
-                            <Border Background="#D9F2F5F7" />
+                            <Border Background="{DynamicResource SurfaceVeilThin}" />
                             <TextBlock Text="Aperçu du fond"
                                        FontSize="15" FontWeight="SemiBold"
-                                       Foreground="#24312F"
+                                       Foreground="{DynamicResource TextPrimary}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Grid>
@@ -52,19 +80,19 @@
             <Border Classes="card" Padding="20">
                 <StackPanel Spacing="16">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Classes="icon" Data="{StaticResource IcoBook}" Fill="#355C4A" />
+                        <Path Classes="icon" Data="{StaticResource IcoBook}" Fill="{DynamicResource TextAccentGreen}" />
                         <TextBlock Text="Famakiana" FontSize="16" FontWeight="SemiBold"
-                                   Foreground="#24312F" VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="Haben'ny soratra — mpamaky" Foreground="#24312F" />
+                            <TextBlock Text="Haben'ny soratra — mpamaky" Foreground="{DynamicResource TextPrimary}" />
                             <TextBlock Text="Ampiasaina ao amin'ny Baiboly sy ny mpamaky." 
                                        Classes="muted" />
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding ReaderFontSize, StringFormat={}{0:0} px}"
-                                   FontWeight="SemiBold" Foreground="#355C4A"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextAccentGreen}"
                                    VerticalAlignment="Center" />
                     </Grid>
                     <Slider Minimum="14" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -72,11 +100,11 @@
 
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="Haben'ny soratra — sehatra feno" Foreground="#24312F" />
+                            <TextBlock Text="Haben'ny soratra — sehatra feno" Foreground="{DynamicResource TextPrimary}" />
                             <TextBlock Text="Ny fampisehoana sy ny projection (hatramin'ny 150 px)." Classes="muted" />
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding FullscreenFontSize, StringFormat={}{0:0} px}"
-                                   FontWeight="SemiBold" Foreground="#355C4A"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextAccentGreen}"
                                    VerticalAlignment="Center" />
                     </Grid>
                     <Slider Minimum="18" Maximum="150" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -93,9 +121,9 @@
 
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button Classes="ghost" Command="{Binding ResetReaderSettingsCommand}">
-                            <TextBlock Text="Averina ny mahazatra" Foreground="#24312F" />
+                            <TextBlock Text="Averina ny mahazatra" Foreground="{DynamicResource TextPrimary}" />
                         </Button>
-                        <TextBlock Text="{Binding SettingsSaved}" Foreground="#355C4A"
+                        <TextBlock Text="{Binding SettingsSaved}" Foreground="{DynamicResource TextAccentGreen}"
                                    VerticalAlignment="Center" FontSize="12"
                                    IsVisible="{Binding HasSettingsSaved}" />
                     </StackPanel>
@@ -106,12 +134,84 @@
             <Border Classes="card" Padding="20">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Classes="icon" Data="{StaticResource IcoAi}" Fill="#355C4A" />
+                        <Path Classes="icon" Data="{StaticResource IcoAi}" Fill="{DynamicResource TextAccentGreen}" />
                         <TextBlock Text="Fanazavana IA" FontSize="16" FontWeight="SemiBold"
-                                   Foreground="#24312F" VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock TextWrapping="Wrap" Foreground="#5E6B66" FontSize="13"
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" FontSize="13"
                                Text="Ny resaka dia voatahiry eo an-toerana ary mbola mitohy rehefa manokatra ny rindranasa indray ianao. Ilaina ny variable GEMINI_API_KEY." />
+
+                    <!-- Préférences de réponse (AiSettingsActivity) -->
+                    <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,10,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Fomba fanazavana" Foreground="{DynamicResource TextPrimary}" FontSize="13" />
+                            <ComboBox ItemsSource="{Binding AiStyles}"
+                                      SelectedItem="{Binding SelectedAiStyle, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Label}" FontSize="14" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Haavo" Foreground="{DynamicResource TextPrimary}" FontSize="13" />
+                            <ComboBox ItemsSource="{Binding AiLevels}"
+                                      SelectedItem="{Binding SelectedAiLevel, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Label}" FontSize="14" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Spacing="4">
+                            <TextBlock Text="Fiteny" Foreground="{DynamicResource TextPrimary}" FontSize="13" />
+                            <ComboBox ItemsSource="{Binding AiLanguages}"
+                                      SelectedItem="{Binding SelectedAiLanguage, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Label}" FontSize="14" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Halavany" Foreground="{DynamicResource TextPrimary}" FontSize="13" />
+                            <ComboBox ItemsSource="{Binding AiLengths}"
+                                      SelectedItem="{Binding SelectedAiLength, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Label}" FontSize="14" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
                     <Button Classes="primary" HorizontalAlignment="Left"
                             Command="{Binding OpenAiChatCommand}">
                         <TextBlock Text="Hanokatra ny resaka IA" Foreground="#FFFFFF" />
@@ -123,17 +223,76 @@
             <Border Classes="card" Padding="20">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="#355C4A" />
+                        <Path Classes="icon" Data="{StaticResource IcoHistory}" Fill="{DynamicResource TextAccentGreen}" />
                         <TextBlock Text="Angona eo an-toerana" FontSize="16"
-                                   FontWeight="SemiBold" Foreground="#24312F"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock TextWrapping="Wrap" Foreground="#5E6B66" FontSize="13"
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" FontSize="13"
                                Text="Ny historique, ny marques et ny resaka IA dia mijanona ao amin'ny ordinatera. Tsy andefasana any ivelany afa-tsy ny fanontaniana IA." />
-                    <Button Classes="ghost" HorizontalAlignment="Left"
-                            Command="{Binding GoHistoryCommand}">
-                        <TextBlock Text="Hijery ny historique" Foreground="#24312F" />
-                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="ghost" HorizontalAlignment="Left"
+                                Command="{Binding GoHistoryCommand}">
+                            <TextBlock Text="Hijery ny historique" Foreground="{DynamicResource TextPrimary}" />
+                        </Button>
+                        <Button Classes="ghost" HorizontalAlignment="Left"
+                                Command="{Binding GoNotesCommand}">
+                            <TextBlock Text="Hijery ny fanamarihana" Foreground="{DynamicResource TextPrimary}" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- À propos -->
+            <Border Classes="card" Padding="20">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IcoBook}"
+                              Fill="{DynamicResource TextAccentGreen}" />
+                        <TextBlock Text="Momba ny rindranasa — À propos" FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                          RowSpacing="6">
+                        <TextBlock Text="Anarana" Foreground="{DynamicResource TextMuted}"
+                                   FontSize="13" />
+                        <TextBlock Grid.Column="1" Text="Baiboly Desktop — Baiboly Malagasy"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="13" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="1" Text="Version"
+                                   Foreground="{DynamicResource TextMuted}" FontSize="13" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AppVersion}"
+                                   Foreground="{DynamicResource TextPrimary}" FontSize="13" />
+
+                        <TextBlock Grid.Row="2" Text="Technique"
+                                   Foreground="{DynamicResource TextMuted}" FontSize="13" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeInfo}"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="13" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="3" Text="Base"
+                                   Foreground="{DynamicResource TextMuted}" FontSize="13" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DatabaseSummary}"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="13" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="4" Text="Rakitra"
+                                   Foreground="{DynamicResource TextMuted}" FontSize="13" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DataLocation}"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="12" FontFamily="Consolas, Menlo, monospace"
+                                   TextWrapping="Wrap" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource BorderSep}" />
+
+                    <TextBlock TextWrapping="Wrap" FontSize="12"
+                               Foreground="{DynamicResource TextSecondary}"
+                               Text="Portage desktop de l'application Baiboly Android : Baiboly, Fihirana, Fanekena, Litorjia, Mofonaina, Aina sy Fahasalamana sy Rakibolana. Ny angona rehetra dia voatahiry ao an-toerana (baiboly_mg.db), ary ny fanazavana IA ihany no mampiasa ny aterineto. Fanomezana maimaim-poana ho an'ny Fiangonana sy ny mpino." />
                 </StackPanel>
             </Border>
         </StackPanel>

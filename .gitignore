@@ -33,3 +33,6 @@ appsettings.Development.json
 **/data/baiboly_marks.db
 
 .freebuff
+
+# Environnement Python local (demo de scraping)
+.venv-scraping/
