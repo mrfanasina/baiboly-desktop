@@ -16,6 +16,7 @@
         xmlns:dictionary="using:BaibolyDesktop.Views.Dictionary"
         xmlns:settings="using:BaibolyDesktop.Views.Settings"
         xmlns:reader="using:BaibolyDesktop.Views.Reader"
+        xmlns:projection="using:BaibolyDesktop.Views.Projection"
         xmlns:vm="using:BaibolyDesktop.ViewModels"
         mc:Ignorable="d"
         x:Class="BaibolyDesktop.Views.Shell.MainWindow"
@@ -352,7 +353,8 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                 VerticalAlignment="Center">
                         <Button Classes="ghost" Padding="7,5"
-                                Command="{Binding Projection.PreviousCommand}">
+                                Command="{Binding Projection.PreviousCommand}"
+                                ToolTip.Tip="Teo aloha (←)">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Path Classes="icon" Data="{StaticResource IcoArrowLeft}" Fill="{DynamicResource TextPrimary}" />
                                 <TextBlock Text="Teo aloha" Foreground="{DynamicResource TextPrimary}"
@@ -360,7 +362,8 @@
                             </StackPanel>
                         </Button>
                         <Button Classes="ghost" Padding="7,5"
-                                Command="{Binding Projection.NextCommand}">
+                                Command="{Binding Projection.NextCommand}"
+                                ToolTip.Tip="Manaraka (→)">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBlock Text="Manaraka" Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
@@ -376,7 +379,8 @@
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="primary" Padding="8,6" Click="OnProjectionClick">
+                        <Button Classes="primary" Padding="8,6" Click="OnProjectionClick"
+                                ToolTip.Tip="Lancer la projection (F5)">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="#FFFFFF" />
                                 <TextBlock Text="Projection" Foreground="#FFFFFF"
@@ -533,7 +537,7 @@
 
                             <Button Classes="ghost" Padding="9,4"
                                     Command="{Binding OpenProjectionControllerCommand}"
-                                    ToolTip.Tip="Petit contrôleur flottant : avancer, sauter, noir">
+                                    ToolTip.Tip="Présentateur : affiché, vignettes, avancer, sauter, noir (G)">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
                                           Fill="Transparent" Stroke="{DynamicResource TextPrimary}"
@@ -553,7 +557,7 @@
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                     <Button Classes="ghost" Padding="4,3"
                             Command="{Binding ToggleProjectionPanelCommand}"
-                            ToolTip.Tip="Hamoha / hanidy ny projection">
+                            ToolTip.Tip="Hamoha / hanidy ny projection (Ctrl+P)">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icon" Data="{StaticResource IcoProjection}" Fill="{DynamicResource TextPrimary}" />
                             <TextBlock Text="Projection" Foreground="{DynamicResource TextPrimary}"
@@ -573,6 +577,13 @@
         <!-- ================= LECTURE PLEIN ÉCRAN (texte seul) ================= -->
         <reader:ReaderView Grid.RowSpan="2" Grid.ColumnSpan="2"
                            IsVisible="{Binding IsReaderFullscreen}" />
+
+        <!-- ================= PRÉSENTATEUR (feuille basse plein écran) ================= -->
+        <!-- S'ouvre depuis le bas par-dessus la fenêtre, sans la fermer, et
+             couvre toute la fenêtre comme une feuille de bas d'écran mobile. -->
+        <projection:PresenterSheet x:Name="PresenterSheet"
+                                   Grid.RowSpan="2" Grid.ColumnSpan="2"
+                                   DataContext="{Binding Projection}" />
 
         </Grid>
     </Grid>

@@ -71,13 +71,13 @@ public static class TemplateCatalog
 
     private static Node[] BrickFanambarana() => new[]
     {
-        N(LitNode.TypeHymn, null, LitPayload.Hymn("FIF", 105, new[] { 1, 2 })),
+        N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 105, new[] { 1, 2 })),
         N(LitNode.TypePrayer, "Vavaka fianken-keloka", LitPayload.Prayer("keloka"))
     };
 
     private static Node[] BrickFamelanKeloka() => new[]
     {
-        N(LitNode.TypeHymn, null, LitPayload.Hymn("FIF", 324, new[] { 1, 2 }))
+        N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 324, new[] { 1, 2 }))
     };
 
     private static Node[] BrickRaharaham() => new[]
@@ -85,7 +85,7 @@ public static class TemplateCatalog
         N(LitNode.TypeTitle, "Famakiana ny hafatra avy amin'ny foibe"),
         N(LitNode.TypeOffering, "Rakitra"),
         N(LitNode.TypeCustom, "Tenin'Andriamanitra · Sekoly alahady 5 mn"),
-        N(LitNode.TypeHymn, null, LitPayload.Hymn("FIF", 326, new[] { 1, 2 }))
+        N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 326, new[] { 1, 2 }))
     };
 
     private static Node[] BrickFangatahana() => new[]
@@ -166,7 +166,7 @@ public static class TemplateCatalog
                 N(LitNode.TypeSection, "Raharaham-piangonana", null, BrickRaharaham()),
                 ReadingsSection(),
                 N(LitNode.TypeTitle, "Toriteny"),
-                N(LitNode.TypeHymn, null, LitPayload.Hymn("FIF", 328, new[] { 1, 2 })),
+                N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 328, new[] { 1, 2 })),
                 N(LitNode.TypeSection, "Fangatahana sy asa", null, BrickFangatahana()),
                 N(LitNode.TypeSection, "Asa fampaherezena", null,
                     N(LitNode.TypeHymn, null, LitPayload.Hymn("FFPM", 356, new[] { 1, 3 }))),
@@ -200,7 +200,7 @@ public static class TemplateCatalog
                 N(LitNode.TypeCreed, "Fanekem-pinoana apostolika", LitPayload.Creed(2)),
                 N(LitNode.TypeTitle, "Toriteny"),
                 N(LitNode.TypeSection, "Raharaham-piangonana", null, BrickRaharaham()),
-                N(LitNode.TypeHymn, null, LitPayload.Hymn("FIF", 328, new[] { 1, 2 })),
+                N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 328, new[] { 1, 2 })),
                 N(LitNode.TypeSection, "Fangatahana sy asa", null, BrickFangatahana()),
                 N(LitNode.TypeTitle, "Tsodrano"),
                 N(LitNode.TypeText, "Famaranana", LitPayload.Body("Doxa"))

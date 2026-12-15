@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -21,7 +22,6 @@ namespace BaibolyDesktop.Views.Shell;
 public partial class MainWindow : Window
 {
     private ProjectionWindow? _projectionWindow;
-    private ProjectionControllerWindow? _controllerWindow;
     private AiChatWindow? _aiWindow;
     private MofonainaCalendarWindow? _calendarWindow;
 
@@ -62,22 +62,14 @@ public partial class MainWindow : Window
     }
 
     // =====================================================
-    // CONTRÔLEUR DE PROJECTION (petite fenêtre flottante)
+    // PRÉSENTATEUR (feuille basse dans la fenêtre principale)
     // =====================================================
 
     private void OnProjectionControllerRequested()
     {
         if (DataContext is not MainViewModel vm) return;
-
-        if (_controllerWindow is { IsVisible: true })
-        {
-            _controllerWindow.Activate();
-            return;
-        }
-
-        _controllerWindow = new ProjectionControllerWindow(vm.Projection);
-        _controllerWindow.Closed += (_, _) => _controllerWindow = null;
-        _controllerWindow.Show(this);
+        vm.EnsureProjectionSources();
+        PresenterSheet.Open();
     }
 
     // =====================================================
@@ -187,6 +179,13 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainViewModel vm) return;
 
+        if (e.Key == Key.Escape && PresenterSheet.IsOpen)
+        {
+            PresenterSheet.Close();
+            e.Handled = true;
+            return;
+        }
+
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             switch (e.Key)
@@ -211,8 +210,98 @@ public partial class MainWindow : Window
                     vm.GoSettingsCommand.Execute(null);
                     e.Handled = true;
                     break;
+                case Key.P:
+                    vm.ToggleProjectionPanelCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D1:
+                    vm.GoHomeCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D2:
+                    vm.GoBibleCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D3:
+                    vm.GoMofonainaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D4:
+                    vm.GoFihiranaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D5:
+                    vm.GoFanekenaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D6:
+                    vm.GoFandaharanaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D7:
+                    vm.GoLitorjiaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D8:
+                    vm.GoAinaCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D9:
+                    vm.GoDictionaryCommand.Execute(null);
+                    e.Handled = true;
+                    break;
             }
             return;
+        }
+
+        // Raccourcis de la projection (clavier PC, sans Ctrl) :
+        // ← / PagePréc = Teo aloha, → / PageSuiv = Manaraka,
+        // Début / Fin = première / dernière diapositive, B = Mainty,
+        // G = Présentateur, F5 = lancer la projection, + / - = taille du texte.
+        // On ne les prend pas aux champs de saisie ni aux listes/curseurs.
+        var source = e.Source;
+        if (source is not (TextBox or ListBox or ListBoxItem or ComboBox or ComboBoxItem
+            or Slider or TreeView or TreeViewItem or NumericUpDown or ScrollBar))
+        {
+            switch (e.Key)
+            {
+                case Key.Left or Key.PageUp:
+                    vm.Projection.Previous();
+                    e.Handled = true;
+                    return;
+                case Key.Right or Key.PageDown:
+                    vm.Projection.Next();
+                    e.Handled = true;
+                    return;
+                case Key.Home:
+                    vm.Projection.First();
+                    e.Handled = true;
+                    return;
+                case Key.End:
+                    vm.Projection.Last();
+                    e.Handled = true;
+                    return;
+                case Key.B:
+                    vm.Projection.Blank();
+                    e.Handled = true;
+                    return;
+                case Key.G:
+                    PresenterSheet.Toggle();
+                    e.Handled = true;
+                    return;
+                case Key.F5:
+                    ShowProjectionWindow();
+                    e.Handled = true;
+                    return;
+                case Key.OemPlus or Key.Add:
+                    vm.Projection.IncreaseFont();
+                    e.Handled = true;
+                    return;
+                case Key.OemMinus or Key.Subtract:
+                    vm.Projection.DecreaseFont();
+                    e.Handled = true;
+                    return;
+            }
         }
 
         if (e.Key == Key.Escape && vm.IsReaderFullscreen)
@@ -222,7 +311,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnProjectionClick(object? sender, RoutedEventArgs e)
+    private void OnProjectionClick(object? sender, RoutedEventArgs e) => ShowProjectionWindow();
+
+    private void ShowProjectionWindow()
     {
         // Déjà ouverte → on la ramène au premier plan (comportement
         // attendu sur un PC de projection en salle).

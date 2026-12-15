@@ -98,32 +98,6 @@ public static class PptxWriter
         ProjectionSlide slide, ProjectionStyle style, int number, int imageRelation)
     {
         var background = Color(style.EffectiveBackground(slide), "FFFFFF");
-        var textColor = Color(style.EffectiveColor(slide), "1F1F1F");
-        var titleColor = Color(style.TitleColor, textColor);
-        var font = Escape(style.EffectiveFont(slide));
-        var bodySize = Hundredths(style.EffectiveSize(slide));
-        var referenceSize = Hundredths(Math.Max(14, style.TitleSize * 0.9));
-        var bold = style.EffectiveBold(slide);
-
-        // Une diapositive de section (séparateur) montre un grand titre seul.
-        var isSection = slide.IsTitleOnly;
-        if (isSection)
-        {
-            bodySize = Hundredths(Math.Max(style.EffectiveSize(slide), style.TitleSize * 2));
-            textColor = titleColor;
-        }
-
-        // En-tête : référence + sous-titre ("FFPM 49 · Andininy 2").
-        var header = slide.Reference;
-        if (!string.IsNullOrWhiteSpace(slide.Title))
-        {
-            header = string.IsNullOrWhiteSpace(header)
-                ? slide.Title
-                : $"{header} · {slide.Title}";
-        }
-        var showReference = style.ShowReference &&
-                            !string.IsNullOrWhiteSpace(header) &&
-                            !slide.IsTitleOnly;
 
         var builder = new StringBuilder();
         builder.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
@@ -147,23 +121,9 @@ public static class PptxWriter
         builder.Append("<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/>")
             .Append("<a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>");
 
-        // Voile réglable : le texte reste lisible sur n'importe quelle photo.
-        var veil = Math.Clamp(style.ImageVeil, 0, 100) * 1000;
-        if (imageRelation > 0 && veil > 0)
-        {
-            builder.Append(Overlay(ProjectionColor.IsLight(textColor) ? "000000" : "FFFFFF", veil));
-        }
-
-        if (showReference)
-        {
-            builder.Append(TextBox(2, "Reference", 457200, 228600, 11277600, 800100,
-                header, referenceSize, textColor, false, font, 72000));
-        }
-
-        var top = showReference ? 1188720L : 457200L;
-        var height = SlideHeight - top - 457200L;
-        builder.Append(TextBox(3, "Texte", 685800, top, SlideWidth - 1371600, height,
-            slide.Text, bodySize, textColor, bold, font, 100000));
+        // Aucun bandeau de référence : chaque diapositive ne porte que son
+        // texte (le titre du passage ou du chant est sur sa propre diapositive).
+        builder.Append(TextShapeFor(slide, style));
 
         builder.Append("</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>");
 
@@ -171,11 +131,17 @@ public static class PptxWriter
         builder.Append(Transition(style.EffectiveTransition(slide)));
 
         // Le texte apparaît en fondu au clic (comme le PowerPoint de référence).
-        if (style.AnimateText) builder.Append(TextTiming(3));
+        if (style.AnimateText) builder.Append(TextTiming(2));
 
         builder.Append("</p:sld>");
         return builder.ToString();
     }
+
+    /// <summary>La forme de texte d'une diapositive, calquée sur le modèle :
+    /// texte Aptos 96–115 pt sur 4 lignes, titres Book Antiqua, « HIRA » en 166 pt.
+    /// La mise en page vient de <see cref="SlideTypography"/>, partagée avec l'écran 2.</summary>
+    private static string TextShapeFor(ProjectionSlide slide, ProjectionStyle style) =>
+        TextBox(2, "Texte", SlideTypography.Build(slide, style));
 
     /// <summary>Transition de diapositive : fade, push, wipe, circle, zoom.</summary>
     private static string Transition(string? value)
@@ -213,35 +179,39 @@ public static class PptxWriter
         + "<p:nextCondLst><p:cond evt=\"onNext\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>"
         + "</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>";
 
-    private static string TextBox(
-        int id, string name, long x, long y, long width, long height,
-        string text, int size, string color, bool bold, string font, int alpha)
+    private static string TextBox(int id, string name, SlideTextLayout layout)
     {
+        var align = layout.Centered ? "ctr" : "l";
+        var font = layout.FontFamily;
         var builder = new StringBuilder();
         builder.Append("<p:sp><p:nvSpPr><p:cNvPr id=\"").Append(id)
             .Append("\" name=\"").Append(name)
             .Append("\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr>");
-        builder.Append("<p:spPr><a:xfrm><a:off x=\"").Append(x).Append("\" y=\"").Append(y)
-            .Append("\"/><a:ext cx=\"").Append(width).Append("\" cy=\"").Append(height)
-            .Append("\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>");
+        builder.Append("<p:spPr><a:xfrm><a:off x=\"").Append(PtToEmu(layout.BoxX))
+            .Append("\" y=\"").Append(PtToEmu(layout.BoxY))
+            .Append("\"/><a:ext cx=\"").Append(PtToEmu(layout.BoxWidth))
+            .Append("\" cy=\"").Append(PtToEmu(layout.BoxHeight))
+            .Append("\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>")
+            .Append("<a:noFill/><a:ln w=\"0\"><a:noFill/></a:ln></p:spPr>");
         builder.Append("<p:txBody><a:bodyPr wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\"")
-            .Append(" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/>");
+            .Append(" anchor=\"ctr\" anchorCtr=\"1\"><a:noAutofit/></a:bodyPr><a:lstStyle/>");
 
-        foreach (var line in Lines(text))
+        foreach (var line in layout.Lines)
         {
-            builder.Append("<a:p><a:pPr algn=\"ctr\"/>");
-            if (line.Length > 0)
+            builder.Append("<a:p><a:pPr marL=\"0\" indent=\"0\" algn=\"").Append(align).Append("\">")
+                .Append("<a:lnSpc><a:spcPct val=\"").Append(layout.SpacingPercent).Append("\"/></a:lnSpc>")
+                .Append("<a:spcBef><a:spcPts val=\"0\"/></a:spcBef>")
+                .Append("<a:spcAft><a:spcPts val=\"0\"/></a:spcAft><a:buNone/></a:pPr>");
+            if (line.Text.Length > 0)
             {
-                builder.Append("<a:r><a:rPr lang=\"mg-MG\" sz=\"").Append(size).Append('"');
-                if (bold) builder.Append(" b=\"1\"");
-                builder.Append(" dirty=\"0\"><a:solidFill><a:srgbClr val=\"").Append(color);
-                if (alpha < 100000)
-                    builder.Append("\"><a:alpha val=\"").Append(alpha)
-                        .Append("\"/></a:srgbClr></a:solidFill>");
-                else builder.Append("\"/></a:solidFill>");
+                builder.Append("<a:r><a:rPr lang=\"fr-FR\" sz=\"").Append(Hundredths(line.Size)).Append('"');
+                if (line.Bold) builder.Append(" b=\"1\"");
+                if (line.Underline) builder.Append(" u=\"sng\"");
+                builder.Append(" dirty=\"0\"><a:solidFill><a:srgbClr val=\"").Append(line.Color)
+                    .Append("\"/></a:solidFill>");
                 if (font.Length > 0)
-                    builder.Append("<a:latin typeface=\"").Append(font).Append("\"/>");
-                builder.Append("</a:rPr><a:t>").Append(Escape(line)).Append("</a:t></a:r>");
+                    builder.Append("<a:latin typeface=\"").Append(Escape(font)).Append("\"/>");
+                builder.Append("</a:rPr><a:t>").Append(Escape(line.Text)).Append("</a:t></a:r>");
             }
             builder.Append("</a:p>");
         }
@@ -250,14 +220,7 @@ public static class PptxWriter
         return builder.ToString();
     }
 
-    /// <summary>Voile sur la photo : le texte reste lisible.</summary>
-    private static string Overlay(string color, int alpha) =>
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"11\" name=\"Voile\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>"
-        + "<p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"" + SlideWidth + "\" cy=\"" + SlideHeight + "\"/></a:xfrm>"
-        + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>"
-        + "<a:solidFill><a:srgbClr val=\"" + color + "\"><a:alpha val=\"" + alpha + "\"/></a:srgbClr></a:solidFill>"
-        + "<a:ln><a:noFill/></a:ln></p:spPr>"
-        + "<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>";
+    private static long PtToEmu(double points) => (long)Math.Round(points * 12700.0);
 
     // =====================================================
     // PARTIES FIXES DU PAQUET
@@ -463,12 +426,6 @@ public static class PptxWriter
         using var memory = new MemoryStream();
         source.CopyTo(memory);
         return memory.ToArray();
-    }
-
-    private static IEnumerable<string> Lines(string? text)
-    {
-        if (string.IsNullOrEmpty(text)) return new[] { "" };
-        return text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
     }
 
     /// <summary>Taille choisie (ex. 100 « Grande ») → centièmes de point PowerPoint,

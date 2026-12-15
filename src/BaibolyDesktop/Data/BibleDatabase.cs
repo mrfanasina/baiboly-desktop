@@ -634,10 +634,13 @@ public class BibleDatabase
             SELECT id, verse, text, title, chapter FROM bible_verses
             WHERE book_number = $bookId
               AND (
-                    (chapter = $startChapter AND verse >= $startVerse
-                     AND ($startChapter <> $endChapter OR verse <= $endVerse))
+                    (chapter = $startChapter AND chapter = $endChapter
+                     AND verse >= $startVerse AND verse <= $endVerse)
+                 OR (chapter = $startChapter AND $startChapter < $endChapter
+                     AND verse >= $startVerse)
                  OR (chapter > $startChapter AND chapter < $endChapter)
-                 OR (chapter = $endChapter AND verse <= $endVerse)
+                 OR (chapter = $endChapter AND $endChapter > $startChapter
+                     AND verse <= $endVerse)
               )
             ORDER BY chapter, verse
             """;

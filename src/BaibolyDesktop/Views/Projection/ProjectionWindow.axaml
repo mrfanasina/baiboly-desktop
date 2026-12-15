@@ -1,135 +1,50 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:projection="using:BaibolyDesktop.Views.Projection"
         x:Class="BaibolyDesktop.Views.Projection.ProjectionWindow"
         Title="Baiboly — Projection"
         Icon="avares://BaibolyDesktop/Assets/app-icon.png"
         SystemDecorations="None"
         ShowInTaskbar="False"
-        Background="{Binding BackgroundBrush}">
+        Background="#000000">
 
-    <Grid>
-        <!-- Fond image (facultatif) : la plaque de texte garde la lisibilité. -->
-        <Image Source="{Binding BackgroundBitmap}"
-               Stretch="UniformToFill"
-               IsVisible="{Binding HasBackgroundImage}"
-               IsHitTestVisible="False" />
+    <Grid ClipToBounds="True">
+        <!-- Diapositive 16:9 dessinée exactement comme le PowerPoint généré :
+             même fond, mêmes polices, mêmes tailles et mêmes alignements. -->
+        <Viewbox Stretch="Uniform" StretchDirection="Both">
+            <Grid Width="960" Height="540" Background="{Binding BackgroundBrush}">
+                <Image Source="{Binding BackgroundBitmap}"
+                       Stretch="Fill"
+                       IsVisible="{Binding HasBackgroundImage}"
+                       IsHitTestVisible="False" />
 
-        <Grid RowDefinitions="Auto,*">
-            <!-- Référence (ex. "Gen 1:16") + sous-titre éventuel -->
-            <StackPanel Grid.Row="0" HorizontalAlignment="Center"
-                        Margin="0,24,0,0" Spacing="4"
-                        IsVisible="{Binding ReferenceVisible}">
-                <TextBlock Text="{Binding Reference}"
-                           FontSize="32"
-                           FontFamily="{Binding TextFontFamily}"
-                           Foreground="{Binding TextBrush}"
-                           Opacity="0.75"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding VerseTitle}"
-                           FontSize="22"
-                           FontFamily="{Binding TextFontFamily}"
-                           Foreground="{Binding TextBrush}"
-                           Opacity="0.6"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-
-            <!-- Le texte ENTIER, mis à l'échelle de l'écran (aucune troncature) -->
-            <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly"
-                     Margin="48,12,48,40">
-                <Border Background="{Binding TextPlateBrush}"
-                        IsVisible="{Binding HasBackgroundImage}"
-                        CornerRadius="20" Padding="40,28">
-                    <TextBlock Text="{Binding Text}"
-                               Width="1500"
-                               FontSize="{Binding FontSize}"
-                               FontFamily="{Binding TextFontFamily}"
-                               FontWeight="{Binding TextFontWeight}"
-                               Foreground="{Binding TextBrush}"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap" />
-                </Border>
-            </Viewbox>
-
-            <!-- Sans image, le texte occupe la même zone, sans plaque. -->
-            <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly"
-                     Margin="48,12,48,40"
-                     IsVisible="{Binding !HasBackgroundImage}">
-                <TextBlock Text="{Binding Text}"
-                           Width="1500"
-                           FontSize="{Binding FontSize}"
-                           FontFamily="{Binding TextFontFamily}"
-                           FontWeight="{Binding TextFontWeight}"
-                           Foreground="{Binding TextBrush}"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap" />
-            </Viewbox>
-        </Grid>
-
-        <!-- ================= MENU DES DIAPOSITIVES (comme PowerPoint) ================= -->
-        <!-- Bouton discret en bas à droite : ouvre la grille de toutes les
-             diapositives. Un clic sur une vignette saute directement dessus. -->
-        <Border x:Name="SlideMenu"
-                IsVisible="False"
-                Background="#E6000000"
-                Padding="28">
-            <Grid RowDefinitions="Auto,*">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,14">
-                    <StackPanel Spacing="2">
-                        <TextBlock Text="DIAPOSITIVES" FontSize="13" FontWeight="Bold"
-                                   Foreground="#E9A15B" />
-                        <TextBlock Text="{Binding DeckTitle}" FontSize="22"
-                                   Foreground="#FFFFFF" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding PositionLabel}" FontSize="13"
-                                   Foreground="#B4B2A9" />
-                    </StackPanel>
-                    <Button Grid.Column="1" Padding="14,10"
-                            Background="#22FFFFFF" BorderThickness="0"
-                            CornerRadius="10" Click="OnCloseMenuClick"
-                            VerticalAlignment="Top"
-                            ToolTip.Tip="Hidio (Échap)">
-                        <TextBlock Text="✕" FontSize="20" Foreground="#FFFFFF" />
-                    </Button>
-                </Grid>
-
-                <ScrollViewer Grid.Row="1">
-                    <ItemsControl ItemsSource="{Binding Slides}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
+                <Grid Margin="{Binding CurrentBoxMargin}"
+                      Width="{Binding SlideBoxWidth}"
+                      Height="{Binding SlideBoxHeight}"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top">
+                    <ItemsControl ItemsSource="{Binding CurrentLines}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Stretch">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Click="OnSlideMenuClick"
-                                        Width="250" Height="140"
-                                        Margin="0,0,12,12"
-                                        Padding="0"
-                                        Background="#1AFFFFFF"
-                                        BorderBrush="#40FFFFFF"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        ToolTip.Tip="Mankany amin'ity diapositive ity">
-                                    <Grid Margin="12,8" RowDefinitions="Auto,*,Auto">
-                                        <TextBlock Text="{Binding Number}" FontSize="12"
-                                                   Foreground="#B4B2A9" />
-                                        <TextBlock Grid.Row="1" Text="{Binding Text}"
-                                                   FontSize="14" Foreground="#FFFFFF"
-                                                   TextWrapping="Wrap"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   MaxLines="4" Margin="0,2" />
-                                        <TextBlock Grid.Row="2" Text="{Binding Reference}"
-                                                   FontSize="12" Foreground="#E9A15B"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                </Button>
+                                <TextBlock Text="{Binding Text}"
+                                           FontFamily="{Binding FontFamily}"
+                                           FontSize="{Binding FontSize}"
+                                           FontWeight="{Binding FontWeight}"
+                                           Foreground="{Binding Foreground}"
+                                           TextAlignment="{Binding Alignment}"
+                                           LineHeight="{Binding LineHeight}"
+                                           TextDecorations="{Binding Decorations}"
+                                           TextWrapping="NoWrap" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </ScrollViewer>
+                </Grid>
             </Grid>
-        </Border>
+        </Viewbox>
 
-        <!-- Bouton menu : très discret, il s'éclaircit au survol. -->
+        <!-- Bouton discret pour ouvrir la feuille du présentateur. -->
         <Button x:Name="MenuButton"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="0,0,20,20"
@@ -140,7 +55,7 @@
                 BorderThickness="1"
                 CornerRadius="10"
                 Click="OnMenuClick"
-                ToolTip.Tip="Voir ny diapositive rehetra (G)">
+                ToolTip.Tip="Présentateur (G)">
             <Button.Styles>
                 <Style Selector="Button:pointerover">
                     <Setter Property="Opacity" Value="1" />
@@ -148,9 +63,13 @@
             </Button.Styles>
             <StackPanel Orientation="Horizontal" Spacing="7">
                 <TextBlock Text="☰" FontSize="16" Foreground="#FFFFFF" />
-                <TextBlock Text="Menu" FontSize="13" Foreground="#FFFFFF"
+                <TextBlock Text="Présentateur" FontSize="13" Foreground="#FFFFFF"
                            VerticalAlignment="Center" />
             </StackPanel>
         </Button>
+
+        <!-- Feuille du présentateur : monte du bas, couvre la fenêtre sans la
+             fermer, et garde la projection derrière le voile sombre. -->
+        <projection:PresenterSheet x:Name="PresenterSheet" AutoCloseOnPick="True" />
     </Grid>
 </Window>

@@ -308,14 +308,13 @@ public partial class FihiranaViewModel : ObservableObject
         var match = SongLabelPattern.Match(label);
         if (!match.Success) return false;
 
-        var category = match.Groups[1].Value.ToUpperInvariant();
-        if (category == "HIRA") category = "FFPM";
+        var category = WorshipDatabase.NormalizeCategory(match.Groups[1].Value);
         if (!int.TryParse(match.Groups[2].Value, out var number)) return false;
         return OpenByNumber(category, number);
     }
 
     private static readonly Regex SongLabelPattern = new(
-        @"\b(ffpm|ff|antema|tsanta|safif|hira)\b[^\d]*(\d+)",
+        @"\b(ffpm|ff|antema|tsanta|safif|fif|hira)\b[^\d]*(\d+)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>Ouvre un hira par catégorie + numéro, depuis n'importe où.</summary>
@@ -323,9 +322,9 @@ public partial class FihiranaViewModel : ObservableObject
     {
         EnsureLoaded();
 
-        var target = (category ?? "").Trim().ToUpperInvariant();
-        if (!Categories.Contains(target))
-            target = SelectedCategory;
+        var target = WorshipDatabase.NormalizeCategory(category);
+        if (!Categories.Contains(target)) target = (category ?? "").Trim().ToUpperInvariant();
+        if (!Categories.Contains(target)) target = SelectedCategory;
         if (target.Length == 0) return false;
 
         if (!string.Equals(SelectedCategory, target, StringComparison.Ordinal))

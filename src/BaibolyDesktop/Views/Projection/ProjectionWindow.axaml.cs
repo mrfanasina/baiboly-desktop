@@ -2,8 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
-using BaibolyDesktop.Models;
 using BaibolyDesktop.ViewModels;
 
 namespace BaibolyDesktop.Views.Projection;
@@ -21,27 +19,12 @@ public partial class ProjectionWindow : Window
     }
 
     // =====================================================
-    // MENU DES DIAPOSITIVES (comme le mode présentation)
+    // FEUILLE DU PRÉSENTATEUR (bottom sheet plein écran)
     // =====================================================
 
-    /// <summary>Ouvre ou ferme la grille de toutes les diapositives.</summary>
-    private void ToggleMenu() => SlideMenu.IsVisible = !SlideMenu.IsVisible;
+    private void ToggleMenu() => PresenterSheet.Toggle();
 
     private void OnMenuClick(object? sender, RoutedEventArgs e) => ToggleMenu();
-
-    private void OnCloseMenuClick(object? sender, RoutedEventArgs e) =>
-        SlideMenu.IsVisible = false;
-
-    /// <summary>Un clic sur une vignette saute directement à cette diapositive.</summary>
-    private void OnSlideMenuClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { DataContext: ProjectionSlide slide }) return;
-        if (DataContext is ProjectionViewModel projection)
-        {
-            projection.Select(slide.Number - 1);
-            SlideMenu.IsVisible = false;
-        }
-    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -51,11 +34,40 @@ public partial class ProjectionWindow : Window
         {
             ToggleMenu();
             e.Handled = true;
+            return;
         }
-        else if (e.Key == Key.Escape && SlideMenu.IsVisible)
+
+        if (e.Key == Key.Escape && PresenterSheet.IsOpen)
         {
-            SlideMenu.IsVisible = false;
+            PresenterSheet.Close();
             e.Handled = true;
+            return;
+        }
+
+        if (DataContext is not ProjectionViewModel projection) return;
+
+        switch (e.Key)
+        {
+            case Key.Left or Key.PageUp:
+                projection.Previous();
+                e.Handled = true;
+                break;
+            case Key.Right or Key.PageDown or Key.Space:
+                projection.Next();
+                e.Handled = true;
+                break;
+            case Key.Home:
+                projection.First();
+                e.Handled = true;
+                break;
+            case Key.End:
+                projection.Last();
+                e.Handled = true;
+                break;
+            case Key.B:
+                projection.Blank();
+                e.Handled = true;
+                break;
         }
     }
 

@@ -13,6 +13,8 @@ public class ProjectionSlide
     public const string KindCreed = "creed";
     public const string KindText = "text";
     public const string KindTitle = "title";
+    public const string KindReadingTitle = "reading-title";
+    public const string KindSongTitle = "song-title";
 
     public string Kind { get; set; } = KindVerse;
 
@@ -38,13 +40,19 @@ public class ProjectionSlide
     /// <summary>Animation d'entrée propre à cette diapositive (null = réglage global).</summary>
     public string? Transition { get; set; }
 
+    /// <summary>Déjà découpée en lignes prêtes (4 lignes max, gros corps) :
+    /// la projection ne la redécoupe pas.</summary>
+    public bool Paginated { get; set; }
+
     public bool HasOverrides =>
         FontSize is not null || FontFamily is not null || TextColor is not null ||
         BackgroundColor is not null || BackgroundImage is not null || Bold is not null ||
         Transition is not null;
 
-    /// <summary>Diapositive de section : pas de texte de corps, un grand titre.</summary>
-    public bool IsTitleOnly => Kind == KindTitle;
+    /// <summary>Diapositive de titre : pas de bandeau de référence, un grand titre
+    /// (section, passage biblique ou chant).</summary>
+    public bool IsTitleOnly =>
+        Kind is KindTitle or KindReadingTitle or KindSongTitle;
 
     public void ClearOverrides()
     {

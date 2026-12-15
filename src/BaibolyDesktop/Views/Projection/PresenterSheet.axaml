@@ -1,0 +1,227 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BaibolyDesktop.Views.Projection.PresenterSheet">
+
+    <UserControl.Styles>
+        <Style Selector="Button.sheetBtn">
+            <Setter Property="Background" Value="#22FFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="Button.sheetBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3DFFFFFF" />
+        </Style>
+        <Style Selector="Button.sheetPrimary">
+            <Setter Property="Background" Value="#f8a14b" />
+            <Setter Property="Foreground" Value="#241A0C" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.sheetPrimary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#ffb466" />
+        </Style>
+        <Style Selector="Button.slideCard">
+            <Setter Property="Background" Value="#1FFFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#38FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,14,14" />
+            <Setter Property="Width" Value="360" />
+            <Setter Property="Height" Value="196" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.slideCard:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2CFFFFFF" />
+        </Style>
+        <Style Selector="Button.slideCard.current">
+            <Setter Property="BorderBrush" Value="#f8a14b" />
+            <Setter Property="BorderThickness" Value="3" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Feuille basse plein écran, comme un bottom sheet mobile : elle monte
+         du bas par-dessus la fenêtre existante sans la fermer. -->
+    <Grid x:Name="Root" IsVisible="False">
+        <Border x:Name="Scrim" Background="#A6000000" PointerPressed="OnScrimPressed" />
+
+        <Border x:Name="Sheet"
+                VerticalAlignment="Stretch"
+                Margin="0,14,0,0"
+                Background="#F516191B"
+                CornerRadius="24,24,0,0"
+                ClipToBounds="True">
+            <Border.RenderTransform>
+                <TranslateTransform Y="900" />
+            </Border.RenderTransform>
+
+            <Grid Margin="24,10,24,20" RowDefinitions="Auto,Auto,Auto,Auto,*">
+
+                <!-- Poignée de la feuille -->
+                <Border Grid.Row="0" Width="56" Height="5" CornerRadius="3"
+                        Background="#66FFFFFF" HorizontalAlignment="Center"
+                        Margin="0,2,0,12" />
+
+                <!-- En-tête : position + commandes du présentateur -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="PRÉSENTATEUR" FontSize="12" FontWeight="Bold"
+                                   Foreground="#f8a14b" LetterSpacing="1" />
+                        <TextBlock Text="{Binding DeckTitle}" FontSize="24" FontWeight="SemiBold"
+                                   Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding PositionLabel}" FontSize="15" FontWeight="Bold"
+                                       Foreground="#f8a14b" />
+                            <TextBlock Text="{Binding ModeLabel}" FontSize="13"
+                                       Foreground="#B4B2A9" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                VerticalAlignment="Center">
+                        <Button Classes="sheetBtn" Command="{Binding FirstCommand}"
+                                ToolTip.Tip="Première diapositive (Début)">
+                            <TextBlock Text="⏮" FontSize="17" Foreground="#FFFFFF" />
+                        </Button>
+                        <Button Classes="sheetBtn" Command="{Binding PreviousCommand}"
+                                ToolTip.Tip="Teo aloha (←)">
+                            <TextBlock Text="◀ Teo aloha" Foreground="#FFFFFF" />
+                        </Button>
+                        <Button Classes="sheetPrimary" Command="{Binding NextCommand}"
+                                ToolTip.Tip="Manaraka (→)">
+                            <TextBlock Text="Manaraka ▶" Foreground="#241A0C" />
+                        </Button>
+                        <Button Classes="sheetBtn" Command="{Binding LastCommand}"
+                                ToolTip.Tip="Dernière diapositive (Fin)">
+                            <TextBlock Text="⏭" FontSize="17" Foreground="#FFFFFF" />
+                        </Button>
+                        <Button Classes="sheetBtn" Command="{Binding BlankCommand}"
+                                ToolTip.Tip="Écran noir (B)">
+                            <TextBlock Text="Mainty" Foreground="#FFFFFF" />
+                        </Button>
+                        <Button Classes="sheetBtn" Click="OnCloseClick"
+                                ToolTip.Tip="Hidio (Échap)">
+                            <TextBlock Text="✕" FontSize="18" Foreground="#FFFFFF" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Saut direct à une diapositive -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8"
+                            Margin="0,0,0,10">
+                    <TextBlock Text="Diapositive" FontSize="14" Foreground="#B4B2A9"
+                               VerticalAlignment="Center" />
+                    <TextBox Width="96" Text="{Binding JumpIndex, Mode=TwoWay}"
+                             Watermark="Numéro" CornerRadius="9" />
+                    <Button Classes="sheetPrimary" Command="{Binding JumpCommand}">
+                        <TextBlock Text="Mankany" Foreground="#241A0C" />
+                    </Button>
+                    <TextBlock Text="Clic sur une vignette pour sauter directement à la diapositive."
+                               FontSize="13" Foreground="#8A8F94"
+                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+
+                <!-- Ce qui est affiché actuellement, en vrai aperçu -->
+                <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="AFFICHÉ ACTUELLEMENT" FontSize="12" FontWeight="Bold"
+                                   Foreground="#f8a14b" LetterSpacing="1" />
+                        <Border Width="360" Height="202" CornerRadius="12"
+                                ClipToBounds="True" Background="#000000"
+                                BorderBrush="#44FFFFFF" BorderThickness="1">
+                            <Viewbox Stretch="Uniform" StretchDirection="Both">
+                                <Grid Width="960" Height="540" Background="{Binding BackgroundBrush}">
+                                    <Image Source="{Binding BackgroundBitmap}"
+                                           Stretch="Fill"
+                                           IsVisible="{Binding HasBackgroundImage}"
+                                           IsHitTestVisible="False" />
+                                    <Grid Margin="{Binding CurrentBoxMargin}"
+                                          Width="{Binding SlideBoxWidth}"
+                                          Height="{Binding SlideBoxHeight}"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Top">
+                                        <ItemsControl ItemsSource="{Binding CurrentLines}"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Stretch">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Text}"
+                                                               FontFamily="{Binding FontFamily}"
+                                                               FontSize="{Binding FontSize}"
+                                                               FontWeight="{Binding FontWeight}"
+                                                               Foreground="{Binding Foreground}"
+                                                               TextAlignment="{Binding Alignment}"
+                                                               LineHeight="{Binding LineHeight}"
+                                                               TextDecorations="{Binding Decorations}"
+                                                               TextWrapping="NoWrap" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Grid>
+                            </Viewbox>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="18,20,0,0" Spacing="6">
+                        <TextBlock Text="{Binding PositionLabel}" FontSize="22" FontWeight="Bold"
+                                   Foreground="#f8a14b" />
+                        <TextBlock Text="{Binding CurrentSlide.Reference}" FontSize="16"
+                                   Foreground="#FFFFFF" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding CurrentSlide.Text}" FontSize="14"
+                                   Foreground="#B4B2A9" TextWrapping="Wrap"
+                                   MaxLines="6" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Toutes les diapositives, en grandes vignettes avec leur fond -->
+                <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding SlideCards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="slideCard" Classes.current="{Binding IsCurrent}"
+                                        Click="OnSlideClick"
+                                        ToolTip.Tip="Mankany amin'ity diapositive ity">
+                                    <Panel>
+                                        <Border Background="{Binding BackgroundBrush}"
+                                                CornerRadius="11" />
+                                        <Image Source="{Binding BackgroundBitmap}"
+                                               IsVisible="{Binding HasBackgroundImage}"
+                                               Stretch="UniformToFill" />
+                                        <Grid Margin="16,12" RowDefinitions="Auto,*,Auto">
+                                            <TextBlock Text="{Binding Number}" FontSize="13"
+                                                       FontWeight="Bold" Foreground="#f8a14b" />
+                                            <TextBlock Grid.Row="1" Text="{Binding Text}"
+                                                       FontSize="18" Foreground="{Binding TextBrush}"
+                                                       TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="4" Margin="0,6" />
+                                            <TextBlock Grid.Row="2" Text="{Binding Reference}"
+                                                       FontSize="13" Foreground="{Binding TextBrush}"
+                                                       Opacity="0.75"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Panel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

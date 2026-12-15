@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -30,6 +31,30 @@ public sealed record ProjectionTransitionOption(string Label, string Value);
 /// <summary>Taille de texte proposée, avec le nombre de lignes maximum par
 /// diapositive (comme les tailles d'un PowerPoint : 100 pt = 4 lignes).</summary>
 public sealed record ProjectionSizePreset(string Label, double Size, int MaxLines);
+
+/// <summary>Une ligne prête à afficher dans la fenêtre de projection, avec
+/// exactement le style calculé pour le PowerPoint généré.</summary>
+public sealed record ProjectionLineView(
+    string Text,
+    double FontSize,
+    double LineHeight,
+    FontWeight FontWeight,
+    IBrush Foreground,
+    FontFamily FontFamily,
+    TextAlignment Alignment,
+    TextDecorationCollection? Decorations);
+
+/// <summary>Vignette d'une diapositive dans la feuille du présentateur :
+/// numéro, texte, référence, et le fond (couleur ou image) de la diapositive.</summary>
+public sealed record SlideCardView(
+    int Number,
+    string Text,
+    string Reference,
+    IBrush BackgroundBrush,
+    Bitmap? BackgroundBitmap,
+    bool HasBackgroundImage,
+    IBrush TextBrush,
+    bool IsCurrent);
 
 internal static class ProjectionBrushes
 {
@@ -196,6 +221,31 @@ public partial class ProjectionViewModel : ObservableObject
 
     public IReadOnlyList<ProjectionSlide> Slides => _slides;
 
+    /// <summary>Diapositives prêtes pour les vignettes du présentateur
+    /// (avec l'image ou la couleur de fond de chacune).</summary>
+    public IReadOnlyList<SlideCardView> SlideCards
+    {
+        get
+        {
+            var list = new List<SlideCardView>(_slides.Count);
+            for (var i = 0; i < _slides.Count; i++)
+            {
+                var slide = _slides[i];
+                var bitmap = BitmapFor(Style.EffectiveImage(slide));
+                list.Add(new SlideCardView(
+                    slide.Number,
+                    slide.Text,
+                    slide.Reference,
+                    ProjectionBrushes.Parse(Style.EffectiveBackground(slide), "#FFFFFF"),
+                    bitmap,
+                    bitmap is not null,
+                    ProjectionBrushes.Parse(Style.EffectiveColor(slide), "#1F1F1F"),
+                    i == _slideIndex));
+            }
+            return list;
+        }
+    }
+
     public bool HasSlides => _slides.Count > 0;
     public bool CanExport => _slides.Count > 0;
     public int SlideCount => _slides.Count;
@@ -232,6 +282,7 @@ public partial class ProjectionViewModel : ObservableObject
             if (_syncing) return;
             if (CurrentSlide is { } slide) slide.FontSize = size;
             else { Style.FontSize = size; SaveStyle(); }
+            NotifyCurrentLayout();
         }
     }
 
@@ -248,6 +299,7 @@ public partial class ProjectionViewModel : ObservableObject
             if (_syncing) return;
             if (CurrentSlide is { } slide) slide.FontFamily = value;
             else { Style.FontFamily = value; SaveStyle(); }
+            NotifyCurrentLayout();
         }
     }
 
@@ -273,6 +325,7 @@ public partial class ProjectionViewModel : ObservableObject
             if (_syncing) return;
             if (CurrentSlide is { } slide) slide.Bold = value;
             else { Style.Bold = value; SaveStyle(); }
+            NotifyCurrentLayout();
         }
     }
 
@@ -292,6 +345,7 @@ public partial class ProjectionViewModel : ObservableObject
             if (_syncing) return;
             if (CurrentSlide is { } slide) slide.TextColor = value.Value;
             else { Style.TextColor = value.Value; SaveStyle(); }
+            NotifyCurrentLayout();
         }
     }
 
@@ -396,6 +450,59 @@ public partial class ProjectionViewModel : ObservableObject
 
     public Bitmap? BackgroundBitmap => BitmapFor(Style.EffectiveImage(CurrentSlide));
     public bool HasBackgroundImage => BackgroundBitmap is not null;
+
+    // =====================================================
+    // MISE EN PAGE EXACTE (identique au PowerPoint généré)
+    // =====================================================
+
+    public SlideTextLayout? CurrentLayout =>
+        CurrentSlide is { } slide ? SlideTypography.Build(slide, Style) : null;
+
+    public double SlideBoxWidth => CurrentLayout?.BoxWidth ?? 960;
+    public double SlideBoxHeight => CurrentLayout?.BoxHeight ?? 540;
+
+    public Thickness CurrentBoxMargin
+    {
+        get
+        {
+            var layout = CurrentLayout;
+            if (layout is null) return new Thickness(0);
+            return new Thickness(
+                layout.BoxX,
+                layout.BoxY,
+                Math.Max(0, 960 - layout.BoxX - layout.BoxWidth),
+                Math.Max(0, 540 - layout.BoxY - layout.BoxHeight));
+        }
+    }
+
+    public IReadOnlyList<ProjectionLineView> CurrentLines
+    {
+        get
+        {
+            var layout = CurrentLayout;
+            if (layout is null) return Array.Empty<ProjectionLineView>();
+
+            FontFamily family;
+            try { family = new FontFamily(layout.FontFamily); }
+            catch { family = FontFamily.Default; }
+
+            var lineHeightFactor = 1.2 * (layout.SpacingPercent / 100000.0);
+            var lines = new List<ProjectionLineView>(layout.Lines.Count);
+            foreach (var line in layout.Lines)
+            {
+                lines.Add(new ProjectionLineView(
+                    line.Text,
+                    line.Size,
+                    Math.Round(line.Size * lineHeightFactor, 2),
+                    line.Bold ? FontWeight.Bold : FontWeight.Normal,
+                    ProjectionBrushes.Parse("#" + line.Color, "#141414"),
+                    family,
+                    layout.Centered ? TextAlignment.Center : TextAlignment.Left,
+                    line.Underline ? TextDecorations.Underline : null));
+            }
+            return lines;
+        }
+    }
 
     /// <summary>Plaque derrière le texte quand une photo sert de fond, pour
     /// rester lisible quelle que soit la couleur choisie.</summary>
@@ -595,6 +702,7 @@ public partial class ProjectionViewModel : ObservableObject
 
         SyncStyleFromSlide(slide);
         NotifyBackground();
+        NotifyCurrentLayout();
         NotifyDeck();
         OnPropertyChanged(nameof(PositionLabel));
         OnPropertyChanged(nameof(HasPrevious));
@@ -603,6 +711,7 @@ public partial class ProjectionViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentSlide));
         OnPropertyChanged(nameof(ReferenceVisible));
         OnPropertyChanged(nameof(CurrentIndex));
+        OnPropertyChanged(nameof(SlideCards));
         if (_slideIndex >= 0) JumpIndex = _slideIndex + 1;
     }
 
@@ -652,6 +761,7 @@ public partial class ProjectionViewModel : ObservableObject
         OnPropertyChanged(nameof(PositionLabel));
         OnPropertyChanged(nameof(SuggestedFileName));
         OnPropertyChanged(nameof(Slides));
+        OnPropertyChanged(nameof(SlideCards));
         OnPropertyChanged(nameof(CurrentIndex));
     }
 
@@ -661,6 +771,16 @@ public partial class ProjectionViewModel : ObservableObject
         OnPropertyChanged(nameof(BackgroundBitmap));
         OnPropertyChanged(nameof(HasBackgroundImage));
         OnPropertyChanged(nameof(TextPlateBrush));
+        OnPropertyChanged(nameof(SlideCards));
+    }
+
+    private void NotifyCurrentLayout()
+    {
+        OnPropertyChanged(nameof(CurrentLayout));
+        OnPropertyChanged(nameof(CurrentLines));
+        OnPropertyChanged(nameof(CurrentBoxMargin));
+        OnPropertyChanged(nameof(SlideBoxWidth));
+        OnPropertyChanged(nameof(SlideBoxHeight));
     }
 
     private void SaveStyle()
@@ -694,7 +814,8 @@ public partial class ProjectionViewModel : ObservableObject
     private IEnumerable<ProjectionSlide> SplitToMaxLines(ProjectionSlide slide)
     {
         var maxLines = Style.MaxLinesPerSlide;
-        if (maxLines <= 0 || string.IsNullOrWhiteSpace(slide.Text))
+        if (slide.Paginated || slide.IsTitleOnly ||
+            maxLines <= 0 || string.IsNullOrWhiteSpace(slide.Text))
         {
             yield return slide;
             yield break;

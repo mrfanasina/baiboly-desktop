@@ -19,6 +19,8 @@ public static class BackgroundCatalog
         new BackgroundImageOption("Bible et fleurs", "959f50a7dda6caa020932a8ed1bc8c8a.jpg"),
         new BackgroundImageOption("Bible et plante", "4256913a0eb35c3af116d4a82e894237.jpg"),
         new BackgroundImageOption("Parchemin et croix", "5191943ef58077b89d092c8b024cb904.jpg"),
+        new BackgroundImageOption("Partition dorée", "6fb0d73cf23243aef30018ee562f7535.jpg"),
+        new BackgroundImageOption("Bible et lys (lecture)", "4baaff0bed14da6f5a13445814d82e4f.jpg"),
         new BackgroundImageOption("Croix au soleil levant", "c3989b5fbf1b38ce5e51f2bb67fc0f6d.jpg"),
         new BackgroundImageOption("Oiseaux dorés", "ac3f3e58ed74577f584e8b8f1d44c7a2.jpg"),
         new BackgroundImageOption("Bougie", "eca7ba0faffb1782f4c337aea6b1c8ae.jpg"),

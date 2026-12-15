@@ -55,6 +55,19 @@ public class WorshipDatabase
         }
     }
 
+    /// <summary>Nom de catégorie tel qu'écrit dans la base : FIF est l'ancien
+    /// nom de SAFIF, et HIRA celui de FFPM.</summary>
+    public static string NormalizeCategory(string? category)
+    {
+        var value = (category ?? "").Trim().ToUpperInvariant();
+        return value switch
+        {
+            "FIF" => "SAFIF",
+            "HIRA" => "FFPM",
+            _ => value
+        };
+    }
+
     /// <summary>Tous les hira d'une catégorie, triés par numéro.</summary>
     public List<Song> GetSongs(string category)
     {
@@ -66,7 +79,8 @@ public class WorshipDatabase
                 WHERE s.sokajy = $category
                 ORDER BY s.laharana
                 """;
-            cmd.Parameters.AddWithValue("$category", category.Trim().ToLowerInvariant());
+            cmd.Parameters.AddWithValue("$category",
+                NormalizeCategory(category).ToLowerInvariant());
             return ReadSongs(cmd);
         }
         catch
@@ -94,7 +108,8 @@ public class WorshipDatabase
                 ORDER BY s.laharana
                 LIMIT 100
                 """;
-            cmd.Parameters.AddWithValue("$category", category.Trim().ToLowerInvariant());
+            cmd.Parameters.AddWithValue("$category",
+                NormalizeCategory(category).ToLowerInvariant());
             cmd.Parameters.AddWithValue("$q", "%" + query.Trim() + "%");
             return ReadSongs(cmd);
         }

@@ -177,7 +177,7 @@ public class LitNode
 
     private string? JsonString(string key)
     {
-        try { return Json?[key]?.GetValue<string>(); }
+        try { return Json?[key]?.ToString(); }
         catch { return null; }
     }
 
