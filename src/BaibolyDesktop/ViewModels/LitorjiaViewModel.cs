@@ -69,12 +69,13 @@ public partial class LitorjiaViewModel : ObservableObject
     [ObservableProperty] private string _newTitle = "";
     [ObservableProperty] private string _newDate = DateTime.Today.ToString("yyyy-MM-dd");
     [ObservableProperty] private string _status = "";
+    [ObservableProperty] private bool _showSimpleTemplate;
 
     public bool HasPrograms => Programs.Count > 0;
     public bool HasSelection => SelectedProgram is not null;
     public bool HasStatus => Status.Length > 0;
 
-    public string SelectedTitle => SelectedProgram?.Title ?? "Litorjia";
+    public string SelectedTitle => SelectedProgram?.Title ?? "Fandaharana";
     public string SelectedSubtitle => SelectedProgram is null
         ? ""
         : $"{SelectedProgram.DateLabel} · {SelectedProgram.Summary}";
@@ -653,7 +654,7 @@ public partial class LitorjiaViewModel : ObservableObject
             var folder = Path.GetDirectoryName(BibleDatabase.DefaultPath) ?? ".";
             var safe = string.Join("_", SelectedProgram.Title.Split(
                 Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
-            var path = Path.Combine(folder, $"litorjia_{safe}.json");
+            var path = Path.Combine(folder, $"fandaharana_{safe}.json");
             await File.WriteAllTextAsync(path, json);
             Status = "Voatahiry : " + path;
         }

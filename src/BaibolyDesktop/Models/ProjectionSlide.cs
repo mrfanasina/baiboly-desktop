@@ -105,7 +105,7 @@ public class ProjectionStyle
     public string BackgroundImage { get; set; } = "";
 
     public bool Bold { get; set; } = true;
-    public double TitleSize { get; set; } = 30;
+    public double TitleSize { get; set; } = 120;
     public bool ShowReference { get; set; } = true;
 
     /// <summary>Animation entre deux diapositives : fade, push, wipe, circle, zoom, none.</summary>

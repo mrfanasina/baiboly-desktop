@@ -17,6 +17,11 @@
                        Stretch="Fill"
                        IsVisible="{Binding HasBackgroundImage}"
                        IsHitTestVisible="False" />
+                <!-- Voile de lisibilité réglable (noir ou blanc selon le texte). -->
+                <Border Background="#000000"
+                        Opacity="{Binding VeilOpacity}"
+                        IsVisible="{Binding HasBackgroundImage}"
+                        IsHitTestVisible="False" />
 
                 <Grid Margin="{Binding CurrentBoxMargin}"
                       Width="{Binding SlideBoxWidth}"

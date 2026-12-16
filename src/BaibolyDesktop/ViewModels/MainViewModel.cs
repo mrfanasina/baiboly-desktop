@@ -367,18 +367,24 @@ public partial class MainViewModel : ObservableObject
         CurrentPage = 8;
     }
 
+    /// <summary>Ouvre le gabarit simple (ancien écran Fandaharana) dans Fandaharana.</summary>
     [RelayCommand]
     private void GoFandaharana()
     {
+        LitorjiaPage.EnsureLoaded();
         FandaharanaPage.EnsureLoaded();
         FandaharanaPage.EnsureChoices();
-        CurrentPage = 9;
+        LitorjiaPage.ShowSimpleTemplate = true;
+        CurrentPage = 10;
     }
 
     [RelayCommand]
     private void GoLitorjia()
     {
         LitorjiaPage.EnsureLoaded();
+        FandaharanaPage.EnsureLoaded();
+        FandaharanaPage.EnsureChoices();
+        LitorjiaPage.ShowSimpleTemplate = false;
         CurrentPage = 10;
     }
 

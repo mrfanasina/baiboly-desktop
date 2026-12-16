@@ -121,9 +121,20 @@ public static class PptxWriter
         builder.Append("<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/>")
             .Append("<a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>");
 
+        // Voile de lisibilité sur l'image de fond (même rendu que l'écran).
+        var veil = Math.Clamp(style.ImageVeil, 0, 100);
+        var hasVeil = imageRelation > 0 && veil > 0;
+        var textShapeId = hasVeil ? 3 : 2;
+        if (hasVeil)
+        {
+            var veilColor = ProjectionColor.IsLight(style.EffectiveColor(slide))
+                ? "000000" : "FFFFFF";
+            builder.Append(VeilShape(2, veilColor, veil));
+        }
+
         // Aucun bandeau de référence : chaque diapositive ne porte que son
         // texte (le titre du passage ou du chant est sur sa propre diapositive).
-        builder.Append(TextShapeFor(slide, style));
+        builder.Append(TextShapeFor(slide, style, textShapeId));
 
         builder.Append("</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>");
 
@@ -131,7 +142,7 @@ public static class PptxWriter
         builder.Append(Transition(style.EffectiveTransition(slide)));
 
         // Le texte apparaît en fondu au clic (comme le PowerPoint de référence).
-        if (style.AnimateText) builder.Append(TextTiming(2));
+        if (style.AnimateText) builder.Append(TextTiming(textShapeId));
 
         builder.Append("</p:sld>");
         return builder.ToString();
@@ -140,8 +151,16 @@ public static class PptxWriter
     /// <summary>La forme de texte d'une diapositive, calquée sur le modèle :
     /// texte Aptos 96–115 pt sur 4 lignes, titres Book Antiqua, « HIRA » en 166 pt.
     /// La mise en page vient de <see cref="SlideTypography"/>, partagée avec l'écran 2.</summary>
-    private static string TextShapeFor(ProjectionSlide slide, ProjectionStyle style) =>
-        TextBox(2, "Texte", SlideTypography.Build(slide, style));
+    private static string TextShapeFor(ProjectionSlide slide, ProjectionStyle style, int shapeId) =>
+        TextBox(shapeId, "Texte", SlideTypography.Build(slide, style));
+
+    private static string VeilShape(int id, string color, int percent) =>
+        "<p:sp><p:nvSpPr><p:cNvPr id=\"" + id + "\" name=\"Voile\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>"
+        + "<p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"" + SlideWidth + "\" cy=\"" + SlideHeight + "\"/></a:xfrm>"
+        + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>"
+        + "<a:solidFill><a:srgbClr val=\"" + color + "\"><a:alpha val=\"" + (percent * 1000) + "\"/></a:srgbClr></a:solidFill>"
+        + "<a:ln><a:noFill/></a:ln></p:spPr>"
+        + "<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>";
 
     /// <summary>Transition de diapositive : fade, push, wipe, circle, zoom.</summary>
     private static string Transition(string? value)

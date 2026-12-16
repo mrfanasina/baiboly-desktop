@@ -44,7 +44,7 @@ public class AppSettings
     public string ProjectionBackgroundColor { get; set; } = "#FFFFFF";
     public string ProjectionBackgroundImage { get; set; } = "";
     public bool ProjectionBold { get; set; } = true;
-    public double ProjectionTitleSize { get; set; } = 30;
+    public double ProjectionTitleSize { get; set; } = 120;
     public bool ProjectionShowReference { get; set; } = true;
 
     // Animation et habillage du PowerPoint / de la projection.
@@ -100,6 +100,15 @@ public static class SettingsService
                 if (settings.Theme != AppSettings.ThemeDark)
                     settings.Theme = AppSettings.ThemeLight;
                 settings.SettingsVersion = 3;
+            }
+
+            // Taille des titres : l'ancienne valeur 30 était un reliquat ;
+            // la taille réelle du grand titre est 120 pt.
+            if (settings.SettingsVersion < 4)
+            {
+                if (Math.Abs(settings.ProjectionTitleSize - 30) < 0.5)
+                    settings.ProjectionTitleSize = 120;
+                settings.SettingsVersion = 4;
             }
 
             return settings;

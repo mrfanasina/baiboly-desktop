@@ -25,7 +25,9 @@ public static class BackgroundCatalog
         new BackgroundImageOption("Oiseaux dorés", "ac3f3e58ed74577f584e8b8f1d44c7a2.jpg"),
         new BackgroundImageOption("Bougie", "eca7ba0faffb1782f4c337aea6b1c8ae.jpg"),
         new BackgroundImageOption("Partition", "11c3f3129f6651b3991c79e0703f9f08.jpg"),
-        new BackgroundImageOption("Bible sombre", "68b5a4e7b005eb92229bff1a1aeeaf92.jpg")
+        new BackgroundImageOption("Bible sombre", "68b5a4e7b005eb92229bff1a1aeeaf92.jpg"),
+        new BackgroundImageOption("Croix et partition (aquarelle)", "ad243eabc4f8fbb16ad48d1610064e70.jpg"),
+        new BackgroundImageOption("Partition violette", "eeee1079846d39295a11c5558b770eb1.jpg")
     };
 
     public static BackgroundImageOption Find(string? fileName) =>

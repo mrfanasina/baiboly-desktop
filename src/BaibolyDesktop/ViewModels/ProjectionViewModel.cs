@@ -97,6 +97,10 @@ public partial class ProjectionViewModel : ObservableObject
     private ProjectionSizePreset? _sizePreset;
     private bool _animateText;
     private bool _separators;
+    private ProjectionColorOption? _titleColor;
+    private double _titleSize = 120;
+    private double _imageVeil = 65;
+    private int _maxLines = 4;
 
     public ProjectionStyle Style { get; }
 
@@ -112,7 +116,7 @@ public partial class ProjectionViewModel : ObservableObject
             BackgroundColor = _settings.ProjectionBackgroundColor,
             BackgroundImage = _settings.ProjectionBackgroundImage ?? "",
             Bold = _settings.ProjectionBold,
-            TitleSize = Math.Clamp(_settings.ProjectionTitleSize, 18, 90),
+            TitleSize = Math.Clamp(_settings.ProjectionTitleSize, 30, 220),
             ShowReference = _settings.ProjectionShowReference,
             Transition = string.IsNullOrWhiteSpace(_settings.ProjectionTransition)
                 ? "fade" : _settings.ProjectionTransition,
@@ -134,7 +138,17 @@ public partial class ProjectionViewModel : ObservableObject
         _sizePreset = FindSizePreset(Style.FontSize, Style.MaxLinesPerSlide);
         _animateText = Style.AnimateText;
         _separators = Style.Separators;
+        _titleColor = FindColor(Style.TitleColor);
+        _titleSize = Style.TitleSize;
+        _imageVeil = Style.ImageVeil;
+        _maxLines = Style.MaxLinesPerSlide <= 0 ? 4 : Math.Clamp(Style.MaxLinesPerSlide, 2, 8);
     }
+
+    /// <summary>Nombre de lignes réellement utilisé pour découper les diapositives.</summary>
+    public int DeckMaxLines =>
+        Style.MaxLinesPerSlide <= 0 ? 4 : Math.Clamp(Style.MaxLinesPerSlide, 2, 8);
+
+    public static IReadOnlyList<int> MaxLinesChoices { get; } = new[] { 3, 4, 5, 6, 7, 8 };
 
     // =====================================================
     // CHOIX PROPOSÉS À L'INTERFACE
@@ -148,6 +162,7 @@ public partial class ProjectionViewModel : ObservableObject
     public static IReadOnlyList<ProjectionColorOption> TextColorChoices { get; } = new[]
     {
         new ProjectionColorOption("Noir", "#1F1F1F"),
+        new ProjectionColorOption("Accent", "#C40E5A"),
         new ProjectionColorOption("Blanc", "#FFFFFF"),
         new ProjectionColorOption("Crème", "#F4EFE4"),
         new ProjectionColorOption("Or", "#E9A15B"),
@@ -394,9 +409,160 @@ public partial class ProjectionViewModel : ObservableObject
             OnPropertyChanged(nameof(FontSize));
             Style.FontSize = value.Size;
             Style.MaxLinesPerSlide = value.MaxLines;
+            _maxLines = value.MaxLines;
+            OnPropertyChanged(nameof(MaxLines));
+            SaveStyle();
+            RepaginateDeck(clearSlideSizes: true);
+        }
+    }
+
+    /// <summary>Couleur des titres et séparateurs (projection et PowerPoint).</summary>
+    public ProjectionColorOption? TitleColor
+    {
+        get => _titleColor;
+        set
+        {
+            if (value is null || value.Value == _titleColor?.Value) return;
+            _titleColor = value;
+            OnPropertyChanged();
+            if (_syncing) return;
+            Style.TitleColor = value.Value;
+            SaveStyle();
+            NotifyCurrentLayout();
+        }
+    }
+
+    /// <summary>Taille des grands titres (projection et PowerPoint).</summary>
+    public double TitleSize
+    {
+        get => _titleSize;
+        set
+        {
+            var size = Math.Clamp(Math.Round(value), 30, 220);
+            if (Math.Abs(size - _titleSize) < 0.01) return;
+            _titleSize = size;
+            OnPropertyChanged();
+            if (_syncing) return;
+            Style.TitleSize = size;
+            SaveStyle();
+            NotifyCurrentLayout();
+        }
+    }
+
+    /// <summary>Voile de lisibilité sur l'image de fond (0–100 %).</summary>
+    public double ImageVeil
+    {
+        get => _imageVeil;
+        set
+        {
+            var veil = Math.Clamp(Math.Round(value), 0, 100);
+            if (Math.Abs(veil - _imageVeil) < 0.01) return;
+            _imageVeil = veil;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(VeilOpacity));
+            if (_syncing) return;
+            Style.ImageVeil = (int)veil;
             SaveStyle();
         }
     }
+
+    /// <summary>Opacité (0–1) de la couche voile sur l'image de fond.</summary>
+    public double VeilOpacity => ImageVeil / 100.0;
+
+    /// <summary>Lignes maximum par diapositive, réglable à la main.</summary>
+    public int MaxLines
+    {
+        get => _maxLines;
+        set
+        {
+            var lines = Math.Clamp(value, 2, 8);
+            if (lines == _maxLines) return;
+            _maxLines = lines;
+            OnPropertyChanged();
+            if (_syncing) return;
+            Style.MaxLinesPerSlide = lines;
+            SaveStyle();
+            RepaginateDeck(clearSlideSizes: false);
+        }
+    }
+
+    /// <summary>Texte de la diapositive courante, modifiable à la main.</summary>
+    public string SlideText
+    {
+        get => CurrentSlide?.Text ?? "";
+        set
+        {
+            if (CurrentSlide is not { } slide || slide.Text == value) return;
+            slide.Text = value ?? "";
+            OnPropertyChanged();
+            NotifyCurrentLayout();
+            OnPropertyChanged(nameof(SlideCards));
+        }
+    }
+
+    /// <summary>Rend le style de la diapositive courante à toutes les diapositives.</summary>
+    [RelayCommand]
+    public void ApplyStyleToAll()
+    {
+        if (_slides.Count == 0) return;
+        var current = CurrentSlide;
+        var size = Style.EffectiveSize(current);
+        var font = Style.EffectiveFont(current);
+        var color = Style.EffectiveColor(current);
+        var bg = Style.EffectiveBackground(current);
+        var image = Style.EffectiveImage(current);
+        var bold = Style.EffectiveBold(current);
+        var transition = Style.EffectiveTransition(current);
+
+        Style.FontSize = size;
+        Style.FontFamily = font;
+        Style.TextColor = color;
+        Style.BackgroundColor = bg;
+        Style.BackgroundImage = image;
+        Style.Bold = bold;
+        Style.Transition = transition;
+        foreach (var slide in _slides)
+        {
+            if (slide.IsTitleOnly) continue;
+            slide.FontSize = size;
+            slide.FontFamily = font;
+            slide.TextColor = color;
+            slide.BackgroundColor = bg;
+            slide.BackgroundImage = image;
+            slide.Bold = bold;
+            slide.Transition = transition;
+        }
+        _syncing = true;
+        try
+        {
+            _fontSize = size;
+            _fontFamilyName = font;
+            _textColor = FindColor(color);
+            _backdrop = FindBackdrop(bg, image);
+            _isBold = bold;
+            _transition = FindTransition(transition);
+            _sizePreset = FindSizePreset(Style.FontSize, Style.MaxLinesPerSlide);
+        }
+        finally { _syncing = false; }
+        SaveStyle();
+        ApplyCurrent();
+        Status = "Nampiharina amin'ny diapositive rehetra ny style.";
+        OnPropertyChanged(nameof(Status));
+    }
+
+    /// <summary>Retire toutes les surcharges des diapositives.</summary>
+    [RelayCommand]
+    public void ResetAllOverrides()
+    {
+        foreach (var slide in _slides) slide.ClearOverrides();
+        ApplyCurrent();
+        Status = "Noesorina ny fanovana isam-diapositive.";
+        OnPropertyChanged(nameof(Status));
+    }
+
+    [ObservableProperty] private string _status = "";
+    public bool HasStatus => Status.Length > 0;
+    partial void OnStatusChanged(string value) => OnPropertyChanged(nameof(HasStatus));
 
     /// <summary>Animation de la diapositive courante (surcharge possible).</summary>
     public ProjectionTransitionOption? Transition
@@ -559,6 +725,27 @@ public partial class ProjectionViewModel : ObservableObject
     [RelayCommand] public void First() => Select(0);
     [RelayCommand] public void Last() => Select(_slides.Count - 1);
 
+    /// <summary>Re-découpe tout de suite le deck affiché (taille ou lignes changées).</summary>
+    private void RepaginateDeck(bool clearSlideSizes)
+    {
+        if (_slides.Count == 0) return;
+        if (clearSlideSizes)
+        {
+            foreach (var slide in _slides)
+                if (slide.Paginated && !slide.IsTitleOnly)
+                    slide.FontSize = null;
+        }
+
+        var currentNumber = _slideIndex;
+        var packed = ProjectionDeckBuilder.Repaginate(_slides, DeckMaxLines);
+        _slides.Clear();
+        _slides.AddRange(packed);
+        for (var i = 0; i < _slides.Count; i++) _slides[i].Number = i + 1;
+        _slideIndex = _slides.Count == 0 ? -1 : Math.Clamp(currentNumber, 0, _slides.Count - 1);
+        NotifyDeck();
+        ApplyCurrent();
+    }
+
     /// <summary>Rend à la diapositive courante le style global.</summary>
     [RelayCommand]
     public void ResetCurrentStyle()
@@ -601,16 +788,16 @@ public partial class ProjectionViewModel : ObservableObject
             Style.BackgroundColor = background;
             Style.BackgroundImage = "";
         }
-        LoadDeck(reference, ProjectionDeckBuilder.FromVerses(verses, reference), ModeLecture);
+        LoadDeck(reference, ProjectionDeckBuilder.FromVerses(verses, reference, DeckMaxLines), ModeLecture);
     }
 
     /// <summary>Projette un hira entier (refrain + couplets).</summary>
     public void ShowSong(Song song, IEnumerable<SongVerse> verses) =>
         LoadDeck($"{song.Category.ToUpperInvariant()} {song.Number}",
-            ProjectionDeckBuilder.FromSong(song, verses), ModeLecture);
+            ProjectionDeckBuilder.FromSong(song, verses, null, DeckMaxLines), ModeLecture);
 
     public void ShowCreed(Creed creed) =>
-        LoadDeck(creed.DisplayName, ProjectionDeckBuilder.FromCreed(creed), ModeLecture);
+        LoadDeck(creed.DisplayName, ProjectionDeckBuilder.FromCreed(creed, DeckMaxLines), ModeLecture);
 
     public void ShowText(string reference, string text, string title = "") =>
         LoadDeck(reference, new[]
@@ -710,6 +897,7 @@ public partial class ProjectionViewModel : ObservableObject
         OnPropertyChanged(nameof(IsTitleSlide));
         OnPropertyChanged(nameof(CurrentSlide));
         OnPropertyChanged(nameof(ReferenceVisible));
+        OnPropertyChanged(nameof(SlideText));
         OnPropertyChanged(nameof(CurrentIndex));
         OnPropertyChanged(nameof(SlideCards));
         if (_slideIndex >= 0) JumpIndex = _slideIndex + 1;
@@ -771,6 +959,7 @@ public partial class ProjectionViewModel : ObservableObject
         OnPropertyChanged(nameof(BackgroundBitmap));
         OnPropertyChanged(nameof(HasBackgroundImage));
         OnPropertyChanged(nameof(TextPlateBrush));
+        OnPropertyChanged(nameof(VeilOpacity));
         OnPropertyChanged(nameof(SlideCards));
     }
 

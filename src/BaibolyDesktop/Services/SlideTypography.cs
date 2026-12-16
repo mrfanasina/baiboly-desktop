@@ -73,7 +73,9 @@ public static class SlideTypography
         {
             var isRecap = raw.Length > 0 &&
                 raw[0].Trim().Equals("VAKITENY", StringComparison.OrdinalIgnoreCase);
-            var baseSize = slide.FontSize ?? (isRecap ? 96 : 120);
+            var accent = HexColor(style.TitleColor, "9D0B48");
+            var titleSize = style.TitleSize > 0 ? style.TitleSize : 120;
+            var baseSize = slide.FontSize ?? (isRecap ? Math.Min(96, titleSize) : titleSize);
             var lines = new List<SlideLineSpec>();
             for (var i = 0; i < raw.Length; i++)
             {
@@ -81,14 +83,14 @@ public static class SlideTypography
                 if (line.Length == 0) continue;
                 if (isRecap && i == 0)
                 {
-                    lines.Add(new SlideLineSpec(line, 66, true, "9D0B48", true));
+                    lines.Add(new SlideLineSpec(line, Math.Min(66, baseSize), true, accent, true));
                     continue;
                 }
                 var size = ProjectionDeckBuilder.FitSizeToWidth(
-                    line, isRecap ? 96 : baseSize, true, TextBoxUsableWidthPt);
-                lines.Add(new SlideLineSpec(line, size, true, "262626"));
+                    line, isRecap ? Math.Min(96, baseSize) : baseSize, true, TextBoxUsableWidthPt);
+                lines.Add(new SlideLineSpec(line, size, true, accent));
             }
-            if (lines.Count == 0) lines.Add(new SlideLineSpec("", baseSize, true, "262626"));
+            if (lines.Count == 0) lines.Add(new SlideLineSpec("", baseSize, true, accent));
             return new SlideTextLayout(lines, TitleFont, true, 100000,
                 0, 28.8, 959.76, 482.4);
         }
@@ -103,7 +105,12 @@ public static class SlideTypography
         var spacing = slide.Kind is ProjectionSlide.KindVerse or ProjectionSlide.KindCreed
             ? 90000 : 100000;
 
-        var bodySize = slide.FontSize ?? Math.Max(96, style.EffectiveSize(slide));
+        // Sans taille propre : 96–115 pt par défaut (grand modèle), sauf si
+        // un préréglage de taille est choisi dans le panneau.
+        var bodySize = slide.FontSize ??
+            (style.MaxLinesPerSlide > 0
+                ? Math.Max(20, style.EffectiveSize(slide))
+                : Math.Max(96, style.EffectiveSize(slide)));
         var bodyText = raw.Where(l => l.Length > 0).ToList();
         if (bodyText.Count == 0) bodyText.Add("");
 

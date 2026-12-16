@@ -52,7 +52,8 @@ public static class ProjectionDeckBuilder
     // LECTURE : un verset ou un hira seulement
     // =====================================================
 
-    public static List<ProjectionSlide> FromVerses(IEnumerable<Verse> verses, string reference)
+    public static List<ProjectionSlide> FromVerses(
+        IEnumerable<Verse> verses, string reference, int maxLines = 4)
     {
         var slides = new List<ProjectionSlide>();
         var list = verses.Where(v => !string.IsNullOrWhiteSpace(v.Text)).ToList();
@@ -67,14 +68,15 @@ public static class ProjectionDeckBuilder
             if (verse.Number > 0) tokens.Add($"{verse.Number}.");
             tokens.AddRange(TokensOf(verse.Text));
         }
-        AddTextFlow(slides, tokens, ProjectionSlide.KindVerse, reference);
+        AddTextFlow(slides, tokens, ProjectionSlide.KindVerse, reference, maxLines);
         return slides;
     }
 
     public static List<ProjectionSlide> FromSong(
         Song song,
         IEnumerable<SongVerse> verses,
-        IReadOnlyCollection<int>? stanzas = null)
+        IReadOnlyCollection<int>? stanzas = null,
+        int maxLines = 4)
     {
         var category = (song.Category ?? "").ToUpperInvariant();
         var label = $"{category} {song.Number}".Trim();
@@ -96,7 +98,7 @@ public static class ProjectionDeckBuilder
         {
             var title = song.DisplayTitle;
             if (title.Length > 0)
-                AddTextFlow(slides, TokensOf(title), ProjectionSlide.KindSong, label);
+                AddTextFlow(slides, TokensOf(title), ProjectionSlide.KindSong, label, maxLines);
             return slides;
         }
 
@@ -119,17 +121,17 @@ public static class ProjectionDeckBuilder
                 tokens.AddRange(words);
             }
         }
-        AddTextFlow(slides, tokens, ProjectionSlide.KindSong, label);
+        AddTextFlow(slides, tokens, ProjectionSlide.KindSong, label, maxLines);
         return slides;
     }
 
-    public static List<ProjectionSlide> FromCreed(Creed creed)
+    public static List<ProjectionSlide> FromCreed(Creed creed, int maxLines = 4)
     {
         var slides = new List<ProjectionSlide>
         {
             MakeTitleSlide("FANEKEM-PINOANA", creed.DisplayName)
         };
-        AddTextFlow(slides, TokensOf(creed.Text), ProjectionSlide.KindCreed, creed.DisplayName);
+        AddTextFlow(slides, TokensOf(creed.Text), ProjectionSlide.KindCreed, creed.DisplayName, maxLines);
         return slides;
     }
 
@@ -142,7 +144,8 @@ public static class ProjectionDeckBuilder
         IEnumerable<ProgramItem> items,
         BibleDatabase bible,
         WorshipDatabase worship,
-        bool separators = false)
+        bool separators = false,
+        int maxLines = 4)
     {
         var slides = new List<ProjectionSlide>();
         var songsByCategory = new Dictionary<string, List<Song>>(StringComparer.OrdinalIgnoreCase);
@@ -162,23 +165,23 @@ public static class ProjectionDeckBuilder
             switch (item.Type)
             {
                 case "song":
-                    AddSong(slides, item.Reference, null, worship, songsByCategory);
+                    AddSong(slides, item.Reference, null, worship, songsByCategory, maxLines);
                     break;
 
                 case "fanekena":
-                    AddCreed(slides, item.Reference, worship);
+                    AddCreed(slides, item.Reference, worship, maxLines);
                     break;
 
                 default:
                     // Vakiteny : une vraie référence biblique est résolue ;
                     // les autres types restent un simple texte de programme.
-                    if (!AddBible(slides, item.Reference, bible) &&
+                    if (!AddBible(slides, item.Reference, bible, maxLines) &&
                         !string.IsNullOrWhiteSpace(item.Title))
                     {
                         slides.Add(TitleSlide(item.TypeLabel, item.DisplayTitle));
                         if (!string.IsNullOrWhiteSpace(item.Description))
                             AddTextFlow(slides, TokensOf(item.Description),
-                                ProjectionSlide.KindText, item.DisplayTitle);
+                                ProjectionSlide.KindText, item.DisplayTitle, maxLines);
                     }
                     break;
             }
@@ -192,7 +195,8 @@ public static class ProjectionDeckBuilder
     public static List<ProjectionSlide> FromLitProgram(
         LitProgram program,
         BibleDatabase bible,
-        WorshipDatabase worship)
+        WorshipDatabase worship,
+        int maxLines = 4)
     {
         var slides = new List<ProjectionSlide>();
         if (program.Root is null) return slides;
@@ -216,19 +220,19 @@ public static class ProjectionDeckBuilder
                         if (!string.IsNullOrWhiteSpace(node.Summary) &&
                             !string.Equals(node.Summary, "hamenoana", StringComparison.OrdinalIgnoreCase))
                             AddTextFlow(slides, TokensOf(node.Summary),
-                                ProjectionSlide.KindText, node.DisplayTitle);
+                                ProjectionSlide.KindText, node.DisplayTitle, maxLines);
                         break;
                     }
                     AddSong(slides, $"{node.HymnBook} {node.HymnNumber}".Trim(),
-                        node.HymnStanzas, worship, songsByCategory);
+                        node.HymnStanzas, worship, songsByCategory, maxLines);
                     break;
 
                 case LitNode.TypeBible:
-                    AddBibleNode(slides, node, bible);
+                    AddBibleNode(slides, node, bible, maxLines);
                     break;
 
                 case LitNode.TypeCreed:
-                    AddCreed(slides, "v" + (node.CreedVersion ?? 1), worship);
+                    AddCreed(slides, "v" + (node.CreedVersion ?? 1), worship, maxLines);
                     break;
 
                 case LitNode.TypePrayer:
@@ -238,19 +242,19 @@ public static class ProjectionDeckBuilder
                         !string.Equals(node.Note.Trim(), node.DisplayTitle.Trim(),
                             StringComparison.OrdinalIgnoreCase))
                         AddTextFlow(slides, TokensOf(node.Note),
-                            ProjectionSlide.KindText, node.DisplayTitle);
+                            ProjectionSlide.KindText, node.DisplayTitle, maxLines);
                     break;
 
                 default:
                     slides.Add(MakeTitleSlide(node.DisplayTitle, node.TypeLabel));
                     if (!string.IsNullOrWhiteSpace(node.Body))
                         AddTextFlow(slides, TokensOf(node.Body),
-                            ProjectionSlide.KindText, node.DisplayTitle);
+                            ProjectionSlide.KindText, node.DisplayTitle, maxLines);
                     else if (!string.IsNullOrWhiteSpace(node.Note) &&
                              !string.Equals(node.Note.Trim(), node.DisplayTitle.Trim(),
                                  StringComparison.OrdinalIgnoreCase))
                         AddTextFlow(slides, TokensOf(node.Note),
-                            ProjectionSlide.KindText, node.DisplayTitle);
+                            ProjectionSlide.KindText, node.DisplayTitle, maxLines);
                     break;
             }
         }
@@ -258,6 +262,78 @@ public static class ProjectionDeckBuilder
         if (slides.Count == 0)
             slides.Add(MakeTitleSlide(program.Title, program.Title));
         return slides;
+    }
+
+    /// <summary>Re-découpe un deck déjà construit avec un nouveau nombre de
+    /// lignes maximum par diapositive (sans changer les titres ni les
+    /// séparateurs). Sert quand on change la taille dans le panneau.</summary>
+    public static List<ProjectionSlide> Repaginate(
+        IEnumerable<ProjectionSlide> slides, int maxLines)
+    {
+        maxLines = Math.Clamp(maxLines <= 0 ? 4 : maxLines, 2, 8);
+        var result = new List<ProjectionSlide>();
+        var group = new List<ProjectionSlide>();
+
+        void Flush()
+        {
+            if (group.Count == 0) return;
+            if (group.Count == 1 && !group[0].Paginated)
+            {
+                result.Add(group[0]);
+                group.Clear();
+                return;
+            }
+
+            var template = group[0];
+            var lines = new List<string>();
+            foreach (var item in group)
+            {
+                if (string.IsNullOrEmpty(item.Text)) continue;
+                lines.AddRange(item.Text
+                    .Replace("\r\n", "\n").Replace('\r', '\n')
+                    .Split('\n')
+                    .Where(l => l.Length > 0));
+            }
+
+            foreach (var chunk in PaginateLines(lines, maxLines))
+            {
+                result.Add(new ProjectionSlide
+                {
+                    Kind = template.Kind,
+                    Reference = template.Reference,
+                    Title = template.Title,
+                    Text = string.Join("\n", chunk),
+                    FontSize = template.FontSize is null ? null : FitBlockSize(chunk),
+                    FontFamily = template.FontFamily,
+                    TextColor = template.TextColor,
+                    BackgroundColor = template.BackgroundColor,
+                    BackgroundImage = template.BackgroundImage,
+                    Bold = template.Bold,
+                    Transition = template.Transition,
+                    Paginated = true
+                });
+            }
+            group.Clear();
+        }
+
+        foreach (var slide in slides)
+        {
+            if (!slide.Paginated || slide.IsTitleOnly)
+            {
+                Flush();
+                result.Add(slide);
+                continue;
+            }
+
+            if (group.Count > 0 &&
+                (group[0].Kind != slide.Kind ||
+                 !string.Equals(group[0].Reference, slide.Reference, StringComparison.Ordinal)))
+                Flush();
+
+            group.Add(slide);
+        }
+        Flush();
+        return result;
     }
 
     // =====================================================
@@ -347,27 +423,48 @@ public static class ProjectionDeckBuilder
                 list.Add(token);
                 continue;
             }
-            // Coupe à l'apostrophe la plus proche du milieu (fiadanan’ | Andriamanitra).
-            var cut = -1;
-            var best = int.MaxValue;
-            for (var i = 0; i < token.Length - 1; i++)
+
+            // Coupe à l'apostrophe la plus proche du milieu
+            // (fiadanan’ | Andriamanitra), puis au trait d'union.
+            var cut = BestBreak(token, '\'', '’');
+            if (cut < 0) cut = BestBreak(token, '-');
+            if (cut >= 0)
             {
-                if (token[i] is not ('\'' or '’')) continue;
-                var distance = Math.Abs(i + 1 - token.Length / 2);
-                if (distance >= best) continue;
-                best = distance;
-                cut = i;
-            }
-            if (cut < 0)
-            {
-                list.Add(token);
+                list.Add(token[..(cut + 1)]);
+                var rest = token[(cut + 1)..].Trim();
+                if (rest.Length > 0) list.AddRange(SplitLongTokens(new[] { rest }));
                 continue;
             }
-            list.Add(token[..(cut + 1)]);
-            var rest = token[(cut + 1)..].Trim();
-            if (rest.Length > 0) list.Add(rest);
+
+            // Mot encore trop large : coupe par morceaux qui tiennent.
+            var chunk = new StringBuilder();
+            foreach (var ch in token)
+            {
+                if (chunk.Length > 0 && !FitsWidth(chunk + ch.ToString(), MinBodySize))
+                {
+                    list.Add(chunk.ToString());
+                    chunk.Clear();
+                }
+                chunk.Append(ch);
+            }
+            if (chunk.Length > 0) list.Add(chunk.ToString());
         }
         return list;
+    }
+
+    private static int BestBreak(string token, params char[] separators)
+    {
+        var cut = -1;
+        var best = int.MaxValue;
+        for (var i = 0; i < token.Length - 1; i++)
+        {
+            if (!separators.Contains(token[i])) continue;
+            var distance = Math.Abs(i + 1 - token.Length / 2);
+            if (distance >= best) continue;
+            best = distance;
+            cut = i;
+        }
+        return cut;
     }
 
     private static string WordKey(string word) =>
@@ -502,30 +599,59 @@ public static class ProjectionDeckBuilder
         }
     }
 
-    /// <summary>Découpe une suite de lignes en diapositives de 4 lignes maximum.\n    /// Un numéro de verset ouvre une diapositive dès que la page en cours\n    /// compte déjà 3 lignes.</summary>
-    private static List<List<string>> PaginateLines(IReadOnlyList<string> lines)
+    /// <summary>Découpe une suite de lignes en diapositives de <paramref name="maxLines"/>
+    /// lignes maximum. Un numéro de verset ouvre une diapositive dès que la page
+    /// en cours est presque pleine ; une fin de phrase (., !, ?, ;) est aussi
+    /// préférée comme coupure. Les pages trop courtes sont équilibrées.</summary>
+    private static List<List<string>> PaginateLines(IReadOnlyList<string> lines, int maxLines)
     {
+        maxLines = Math.Clamp(maxLines <= 0 ? 4 : maxLines, 2, 8);
         var chunks = new List<List<string>>();
         var current = new List<string>();
+
+        void Flush()
+        {
+            if (current.Count == 0) return;
+            chunks.Add(current);
+            current = new List<string>();
+        }
+
+        static bool EndsSentence(string line)
+        {
+            var trimmed = line.TrimEnd();
+            return trimmed.Length > 0 && trimmed[^1] is '.' or '!' or '?' or ';' or ':' or '»';
+        }
+
+        static bool StartsSentence(string line)
+        {
+            var trimmed = line.TrimStart();
+            return trimmed.Length > 0 && (char.IsUpper(trimmed[0]) || trimmed[0] is '«' or '“' or '"');
+        }
+
         foreach (var line in lines)
         {
-            if (Regex.IsMatch(line, @"^\d+\.") && current.Count >= 3)
-            {
-                chunks.Add(current);
-                current = new List<string> { line };
-                continue;
-            }
-            current.Add(line);
-            if (current.Count == 4)
-            {
-                chunks.Add(current);
-                current = new List<string>();
-            }
-        }
-        if (current.Count > 0) chunks.Add(current);
+            var isVerseStart = Regex.IsMatch(line, @"^\d+\.");
+            var verseBreak = isVerseStart && current.Count >= Math.Max(1, maxLines - 1);
+            var sentenceBreak = current.Count > 0 && current.Count >= maxLines - 1 &&
+                                EndsSentence(current[^1]) && StartsSentence(line);
+            if (verseBreak || sentenceBreak) Flush();
 
-        while (chunks.Count > 1 && chunks[^1].Count < 3 &&
-               chunks[^2].Count + chunks[^1].Count <= 4)
+            current.Add(line);
+            if (current.Count >= maxLines) Flush();
+        }
+        Flush();
+
+        // Équilibre les deux dernières diapositives : pas de page à 1 ligne.
+        while (chunks.Count > 1 && chunks[^1].Count < 2 && chunks[^2].Count > 2)
+        {
+            var moved = chunks[^2][^1];
+            chunks[^2].RemoveAt(chunks[^2].Count - 1);
+            chunks[^1].Insert(0, moved);
+        }
+
+        // Fusionne si la dernière page peut tenir sur l'avant-dernière.
+        if (chunks.Count > 1 &&
+            chunks[^2].Count + chunks[^1].Count <= maxLines)
         {
             chunks[^2].AddRange(chunks[^1]);
             chunks.RemoveAt(chunks.Count - 1);
@@ -539,7 +665,14 @@ public static class ProjectionDeckBuilder
         var maxEm = lines.Max(TextWidthEm);
         if (maxEm <= 0) return MaxBodySize;
         var size = Math.Floor(UsableWidthPt * 0.99 / maxEm);
-        return Math.Clamp(size, MinBodySize, MaxBodySize);
+        // Au-delà de 4 lignes, le corps descend pour que tout reste dans la
+        // hauteur de la diapositive (520 pt utiles, interligne ≈ 90 %).
+        if (lines.Count > 4)
+        {
+            var byHeight = 520.0 / (lines.Count * 1.2 * 0.9);
+            size = Math.Min(size, byHeight);
+        }
+        return Math.Clamp(size, 40, MaxBodySize);
     }
 
     private static double FitTitleBlockSize(
@@ -563,18 +696,19 @@ public static class ProjectionDeckBuilder
     /// <summary>Flux de texte : lignes pleines, 4 par diapositive, corps 96–115 pt.</summary>
     private static void AddTextFlow(
         List<ProjectionSlide> slides, IEnumerable<string> tokens,
-        string kind, string reference)
+        string kind, string reference, int maxLines = 4)
     {
         var expanded = SplitLongTokens(tokens);
         if (expanded.Count == 0) return;
 
-        var lines = WrapTokens(expanded, MinBodySize)
+        var wrapSize = maxLines > 4 ? 88 : MinBodySize;
+        var lines = WrapTokens(expanded, wrapSize)
             .Select(line => string.Join(" ", line))
             .Where(line => line.Length > 0)
             .ToList();
         if (lines.Count == 0) return;
 
-        foreach (var chunk in PaginateLines(lines))
+        foreach (var chunk in PaginateLines(lines, maxLines))
         {
             var size = FitBlockSize(chunk);
             slides.Add(new ProjectionSlide
@@ -710,7 +844,7 @@ public static class ProjectionDeckBuilder
         };
     }
 
-    private static bool AddBible(List<ProjectionSlide> slides, string reference, BibleDatabase bible)
+    private static bool AddBible(List<ProjectionSlide> slides, string reference, BibleDatabase bible, int maxLines = 4)
     {
         if (string.IsNullOrWhiteSpace(reference)) return false;
 
@@ -725,12 +859,12 @@ public static class ProjectionDeckBuilder
             fullName = resolved.Reference.Split(' ').FirstOrDefault() ?? parsed.BookName;
         var spec = SpecFromResolved(resolved);
         var label = string.IsNullOrWhiteSpace(spec) ? fullName : $"{fullName} {spec}";
-        slides.AddRange(FromVerses(resolved.Verses, label));
+        slides.AddRange(FromVerses(resolved.Verses, label, maxLines));
         return true;
     }
 
     private static void AddBibleNode(
-        List<ProjectionSlide> slides, LitNode node, BibleDatabase bible)
+        List<ProjectionSlide> slides, LitNode node, BibleDatabase bible, int maxLines = 4)
     {
         var refs = node.BibleRefs;
 
@@ -760,7 +894,7 @@ public static class ProjectionDeckBuilder
 
         var added = false;
         foreach (var r in refs)
-            added |= AddBible(slides, r.Reading, bible);
+            added |= AddBible(slides, r.Reading, bible, maxLines);
 
         if (added) return;
 
@@ -768,7 +902,7 @@ public static class ProjectionDeckBuilder
             slides.Add(MakeTitleSlide(node.DisplayTitle, ""));
         var fallback = string.Join(" · ", refs.Select(r => r.Display));
         if (!string.IsNullOrWhiteSpace(fallback))
-            AddTextFlow(slides, TokensOf(fallback), ProjectionSlide.KindText, node.DisplayTitle);
+            AddTextFlow(slides, TokensOf(fallback), ProjectionSlide.KindText, node.DisplayTitle, maxLines);
     }
 
     private static string BookFullName(LitBibleRef r, int? bookNumber, BibleDatabase bible)
@@ -795,7 +929,8 @@ public static class ProjectionDeckBuilder
         string reference,
         IReadOnlyCollection<int>? stanzas,
         WorshipDatabase worship,
-        Dictionary<string, List<Song>> cache)
+        Dictionary<string, List<Song>> cache,
+        int maxLines = 4)
     {
         var parts = (reference ?? "").Trim().Split(
             new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -826,13 +961,13 @@ public static class ProjectionDeckBuilder
                 stanzas ?? new List<int>(), $"{category} {number}"));
             if (!string.IsNullOrWhiteSpace(song.FirstVerse))
                 AddTextFlow(slides, TokensOf(song.FirstVerse),
-                    ProjectionSlide.KindSong, $"{category} {number}");
+                    ProjectionSlide.KindSong, $"{category} {number}", maxLines);
             return;
         }
-        slides.AddRange(FromSong(song, verses, stanzas));
+        slides.AddRange(FromSong(song, verses, stanzas, maxLines));
     }
 
-    private static void AddCreed(List<ProjectionSlide> slides, string? code, WorshipDatabase worship)
+    private static void AddCreed(List<ProjectionSlide> slides, string? code, WorshipDatabase worship, int maxLines = 4)
     {
         var target = (code ?? "").Trim();
         var creed = worship.GetCreeds().FirstOrDefault(c =>
@@ -843,7 +978,7 @@ public static class ProjectionDeckBuilder
             slides.Add(MakeTitleSlide(target.Length > 0 ? target : "Fanekem-pinoana", ""));
             return;
         }
-        slides.AddRange(FromCreed(creed));
+        slides.AddRange(FromCreed(creed, maxLines));
     }
 
     /// <summary>
@@ -860,24 +995,46 @@ public static class ProjectionDeckBuilder
             yield break;
         }
 
+        maxChars = Math.Max(60, maxChars);
         var block = new StringBuilder();
-        foreach (var sentence in clean.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
+
+        // D'abord les paragraphes, puis les phrases, puis les mots : on ne
+        // coupe jamais au milieu d'un mot, et on préfère une fin de phrase.
+        var sentences = Regex.Split(clean, @"(?<=\.|!|\?)\s+");
+        foreach (var rawSentence in sentences)
         {
-            foreach (var word in sentence.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            {
-                if (block.Length > 0 && block.Length + word.Length + 1 > maxChars)
-                {
-                    yield return block.ToString();
-                    block.Clear();
-                }
-                if (block.Length > 0) block.Append(' ');
-                block.Append(word);
-            }
-            if (block.Length > 0 && block.Length >= maxChars / 2)
+            var sentence = rawSentence.Trim();
+            if (sentence.Length == 0) continue;
+
+            if (block.Length > 0 && block.Length + sentence.Length + 1 > maxChars &&
+                block.Length >= maxChars / 2)
             {
                 yield return block.ToString();
                 block.Clear();
             }
+
+            if (sentence.Length > maxChars)
+            {
+                if (block.Length > 0)
+                {
+                    yield return block.ToString();
+                    block.Clear();
+                }
+                foreach (var word in sentence.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (block.Length > 0 && block.Length + word.Length + 1 > maxChars)
+                    {
+                        yield return block.ToString();
+                        block.Clear();
+                    }
+                    if (block.Length > 0) block.Append(' ');
+                    block.Append(word);
+                }
+                continue;
+            }
+
+            if (block.Length > 0) block.Append(' ');
+            block.Append(sentence);
         }
         if (block.Length > 0) yield return block.ToString();
     }

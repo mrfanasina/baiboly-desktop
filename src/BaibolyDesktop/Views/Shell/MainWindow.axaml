@@ -128,24 +128,13 @@
                                 </StackPanel>
                             </Grid>
                         </Button>
-                        <Button Classes="nav" Classes.active="{Binding IsFandaharana}"
-                                Command="{Binding GoFandaharanaCommand}" ToolTip.Tip="Fandaharana">
-                            <Grid>
-                                <Border Classes="navMark" />
-                                <StackPanel Classes="navContent">
-                                    <Path Classes="navIcon" Data="{StaticResource IcoListLine}" />
-                                    <TextBlock Classes="navLabel" Text="Fandaharana" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Grid>
-                        </Button>
-
                         <Button Classes="nav" Classes.active="{Binding IsLitorjia}"
-                                Command="{Binding GoLitorjiaCommand}" ToolTip.Tip="Litorjia">
+                                Command="{Binding GoLitorjiaCommand}" ToolTip.Tip="Fandaharana">
                             <Grid>
                                 <Border Classes="navMark" />
                                 <StackPanel Classes="navContent">
                                     <Path Classes="navIcon" Data="{StaticResource IcoChurchLine}" />
-                                    <TextBlock Classes="navLabel" Text="Litorjia" VerticalAlignment="Center" />
+                                    <TextBlock Classes="navLabel" Text="Fandaharana" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
                         </Button>
@@ -282,7 +271,6 @@
             <fanekena:FanekenaView IsVisible="{Binding IsFanekena}" />
             <mofonaina:MofonainaView IsVisible="{Binding IsMofonaina}" />
             <notes:NotesView IsVisible="{Binding IsNotes}" />
-            <fandaharana:FandaharanaView IsVisible="{Binding IsFandaharana}" />
             <litorjia:LitorjiaView IsVisible="{Binding IsLitorjia}" />
             <aina:AinaView IsVisible="{Binding IsAina}" />
             <dictionary:DictionaryView IsVisible="{Binding IsDictionary}" />
@@ -408,7 +396,7 @@
                             <ComboBox Width="250" Margin="0,0,8,0"
                                       ItemsSource="{Binding ProjectionPrograms}"
                                       SelectedItem="{Binding SelectedProjectionSource, Mode=TwoWay}"
-                                      ToolTip.Tip="Programme du culte (Litorjia / Fandaharana)">
+                                      ToolTip.Tip="Programme du culte (Fandaharana / Gabarit tsotra)">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
@@ -495,6 +483,74 @@
                                     ToolTip.Tip="Naverina ny réglages an'ity diapositive ity">
                                 <TextBlock Text="↺" FontSize="15" />
                             </Button>
+                        </WrapPanel>
+
+                        <!-- Texte de la diapositive courante, modifiable -->
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Texte" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox Width="460" Margin="0,0,8,0" CornerRadius="8"
+                                     Text="{Binding Projection.SlideText, Mode=TwoWay}"
+                                     AcceptsReturn="True" TextWrapping="Wrap"
+                                     MinHeight="46" MaxHeight="90"
+                                     Watermark="Texte de la diapositive (modifiable)"
+                                     ToolTip.Tip="Modifier le texte de la diapositive courante" />
+                            <Button Classes="ghost" Padding="9,4" Margin="0,0,6,0"
+                                    Command="{Binding Projection.ApplyStyleToAllCommand}"
+                                    ToolTip.Tip="Appliquer le style de cette diapositive à toutes">
+                                <TextBlock Text="Appliquer à toutes" />
+                            </Button>
+                            <Button Classes="ghost" Padding="9,4"
+                                    Command="{Binding Projection.ResetAllOverridesCommand}"
+                                    ToolTip.Tip="Retirer toutes les surcharges par diapositive">
+                                <TextBlock Text="Tout réinitialiser" />
+                            </Button>
+                            <TextBlock Text="{Binding Projection.Status}" FontSize="12"
+                                       Foreground="{DynamicResource TextAccent}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"
+                                       IsVisible="{Binding Projection.HasStatus}" />
+                        </WrapPanel>
+
+                        <!-- Titres, lignes, voile et fonds -->
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Titre" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox Width="150" Margin="0,0,6,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.TextColorChoices}"
+                                      SelectedItem="{Binding Projection.TitleColor, Mode=TwoWay}"
+                                      ToolTip.Tip="Couleur des titres et séparateurs">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Width="14" Height="14" CornerRadius="3"
+                                                    Background="{Binding Brush}"
+                                                    BorderBrush="{DynamicResource BorderSoft}"
+                                                    BorderThickness="1" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Slider Width="120" Minimum="30" Maximum="220"
+                                    Value="{Binding Projection.TitleSize, Mode=TwoWay}"
+                                    VerticalAlignment="Center" Margin="0,0,10,0"
+                                    ToolTip.Tip="Taille des grands titres (pt)" />
+                            <TextBlock Text="Lignes" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox Width="70" Margin="0,0,10,0"
+                                      ItemsSource="{x:Static vm:ProjectionViewModel.MaxLinesChoices}"
+                                      SelectedItem="{Binding Projection.MaxLines, Mode=TwoWay}"
+                                      ToolTip.Tip="Nombre de lignes maximum par diapositive (re-découpe tout de suite)" />
+                            <TextBlock Text="Voile" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <Slider Width="120" Minimum="0" Maximum="100"
+                                    Value="{Binding Projection.ImageVeil, Mode=TwoWay}"
+                                    VerticalAlignment="Center" Margin="0,0,10,0"
+                                    ToolTip.Tip="Voile de lisibilité sur l'image de fond (%)" />
                         </WrapPanel>
 
                         <!-- Taille du texte (préréglages type PowerPoint) + animation -->

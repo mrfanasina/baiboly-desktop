@@ -12,6 +12,20 @@ public partial class LitorjiaView : UserControl
         InitializeComponent();
     }
 
+    private void OnShowRichClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+            vm.LitorjiaPage.ShowSimpleTemplate = false;
+    }
+
+    private void OnShowSimpleClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        vm.FandaharanaPage.EnsureLoaded();
+        vm.FandaharanaPage.EnsureChoices();
+        vm.LitorjiaPage.ShowSimpleTemplate = true;
+    }
+
     /// <summary>Construit le JSON du programme et le copie.</summary>
     private async void OnCopyExportClick(object? sender, RoutedEventArgs e)
     {

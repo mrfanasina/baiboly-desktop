@@ -19,6 +19,8 @@ public static class TemplateCatalog
         new LitTemplateInfo { Id = "litorjia-1", Label = "Litorjia I", Kind = "litorjia", Rank = 1 },
         new LitTemplateInfo { Id = "litorjia-2", Label = "Litorjia II", Kind = "litorjia", Rank = 2 },
         new LitTemplateInfo { Id = "litorjia-3", Label = "Litorjia III", Kind = "litorjia", Rank = 3 },
+        new LitTemplateInfo { Id = "litorjia-4", Label = "Litorjia IV", Kind = "litorjia", Rank = 4 },
+        new LitTemplateInfo { Id = "litorjia-5", Label = "Litorjia V", Kind = "litorjia", Rank = 5 },
         new LitTemplateInfo { Id = "level-1", Label = "Tsotra indrindra (1)", Kind = "level", Rank = 10 },
         new LitTemplateInfo { Id = "level-2", Label = "Mahazatra (2)", Kind = "level", Rank = 11 },
         new LitTemplateInfo { Id = "level-3", Label = "Feno kokoa (3)", Kind = "level", Rank = 12 },
@@ -27,6 +29,22 @@ public static class TemplateCatalog
 
     public static int DefaultCreedVersion(string? templateId) =>
         templateId?.StartsWith("litorjia-", StringComparison.Ordinal) == true ? 2 : 1;
+
+    /// <summary>Numéral romain (I, II, III, IV, V…) pour compter les Litorjia.</summary>
+    public static string Roman(int number)
+    {
+        if (number <= 0) return number.ToString();
+        var values = new[] { 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 };
+        var symbols = new[] { "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
+        var result = new System.Text.StringBuilder();
+        for (var i = 0; i < values.Length; i++)
+            while (number >= values[i])
+            {
+                result.Append(symbols[i]);
+                number -= values[i];
+            }
+        return result.ToString();
+    }
 
     // =========================================================
     // BRIQUES
@@ -202,6 +220,40 @@ public static class TemplateCatalog
                 N(LitNode.TypeSection, "Raharaham-piangonana", null, BrickRaharaham()),
                 N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 328, new[] { 1, 2 })),
                 N(LitNode.TypeSection, "Fangatahana sy asa", null, BrickFangatahana()),
+                N(LitNode.TypeTitle, "Tsodrano"),
+                N(LitNode.TypeText, "Famaranana", LitPayload.Body("Doxa"))
+            },
+            "litorjia-4" => new[]
+            {
+                Lohahevitra(theme),
+                N(LitNode.TypeSection, "Fiderana sy fisaorana an'Andriamanitra", null, BrickFiderana()),
+                N(LitNode.TypeSection, "Fanambarana ny sitrapon'Andriamanitra", null, BrickFanambarana()),
+                N(LitNode.TypeSection, "Famelan-keloka", null, BrickFamelanKeloka()),
+                N(LitNode.TypeCreed, "Fanekem-pinoana apostolika", LitPayload.Creed(2)),
+                N(LitNode.TypeSection, "Raharaham-piangonana", null, BrickRaharaham()),
+                ReadingsSection(),
+                N(LitNode.TypeTitle, "Toriteny"),
+                N(LitNode.TypeHymn, null, LitPayload.Hymn("SAFIF", 328, new[] { 1, 2 })),
+                N(LitNode.TypeSection, "Fangatahana sy asa", null, BrickFangatahana()),
+                N(LitNode.TypeSection, "Asa fampaherezena", null,
+                    N(LitNode.TypeHymn, null, LitPayload.Hymn("FFPM", 356, new[] { 1, 3 }))),
+                N(LitNode.TypeTitle, "Tsodrano"),
+                N(LitNode.TypeText, "Fanamarihana"),
+                N(LitNode.TypeText, "Famaranana", LitPayload.Body("Doxa"))
+            },
+            "litorjia-5" => new[]
+            {
+                Lohahevitra(theme),
+                N(LitNode.TypeSection, "Fiderana sy fisaorana an'Andriamanitra", null, BrickFiderana()),
+                N(LitNode.TypeSection, "Fanambarana ny sitrapon'Andriamanitra", null, BrickFanambarana()),
+                N(LitNode.TypeSection, "Famelan-keloka", null, BrickFamelanKeloka()),
+                N(LitNode.TypeSection, "Raharaham-piangonana", null, BrickRaharaham()),
+                ReadingsSection(),
+                N(LitNode.TypeCreed, "Fanekem-pinoana apostolika", LitPayload.Creed(2)),
+                N(LitNode.TypeTitle, "Toriteny"),
+                N(LitNode.TypeSection, "Fangatahana sy asa", null, BrickFangatahana()),
+                N(LitNode.TypeSection, "Asa fampaherezena", null,
+                    N(LitNode.TypeHymn, null, LitPayload.Hymn("FFPM", 356, new[] { 1, 3 }))),
                 N(LitNode.TypeTitle, "Tsodrano"),
                 N(LitNode.TypeText, "Famaranana", LitPayload.Body("Doxa"))
             },

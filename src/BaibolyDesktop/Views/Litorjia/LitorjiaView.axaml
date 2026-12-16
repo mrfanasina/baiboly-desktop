@@ -3,20 +3,29 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
+             xmlns:fandaharana="using:BaibolyDesktop.Views.Fandaharana"
              x:Class="BaibolyDesktop.Views.Litorjia.LitorjiaView">
     <Grid Margin="12" RowDefinitions="Auto,*">
 
         <!-- En-tête -->
         <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,10">
             <StackPanel Spacing="2">
-                <TextBlock Text="LITORJIA" Classes="section" />
-                <TextBlock Text="Litorjia" FontSize="26" FontWeight="Bold"
+                <TextBlock Text="FANDAHARANA" Classes="section" />
+                <TextBlock Text="Fandaharana" FontSize="26" FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimary}" />
-                <TextBlock Text="Gabarits, génération depuis le perikopa, arbre du culte"
+                <TextBlock Text="Gabarits Litorjia I–V, génération depuis le perikopa, arbre du culte"
                            Classes="muted" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
                         VerticalAlignment="Center">
+                <Button Classes="ghost" Click="OnShowRichClick"
+                        ToolTip.Tip="Arbre du culte (Litorjia)">
+                    <TextBlock Text="Fandaharana" />
+                </Button>
+                <Button Classes="ghost" Click="OnShowSimpleClick"
+                        ToolTip.Tip="Programme simple : gabarit tsotra">
+                    <TextBlock Text="Gabarit tsotra" />
+                </Button>
                 <Button Classes="ghost" Command="{Binding LitorjiaPage.ToggleImportCommand}">
                     <TextBlock Text="Import JSON" />
                 </Button>
@@ -45,295 +54,303 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnDefinitions="270,*,340">
+        <!-- ===== Vue Fandaharana (arbre Litorjia) ===== -->
+        <Grid Grid.Row="1" IsVisible="{Binding !LitorjiaPage.ShowSimpleTemplate}">
+            <Grid Grid.Row="1" ColumnDefinitions="270,*,340">
 
-            <!-- ===== Programmes / gabarits ===== -->
-            <Border Classes="card" Padding="14" Margin="0,0,12,0" VerticalAlignment="Top">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="GABARIT" Classes="section" />
+                <!-- ===== Programmes / gabarits ===== -->
+                <Border Classes="card" Padding="14" Margin="0,0,12,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="GABARIT" Classes="section" />
 
-                    <ComboBox ItemsSource="{Binding LitorjiaPage.Templates}"
-                              SelectedItem="{Binding LitorjiaPage.SelectedTemplate, Mode=TwoWay}"
-                              HorizontalAlignment="Stretch">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Spacing="0">
-                                    <TextBlock Text="{Binding Label}" FontSize="14" />
-                                    <TextBlock Text="{Binding FamilyLabel}" FontSize="11"
-                                               Foreground="{DynamicResource TextMuted}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                        <ComboBox ItemsSource="{Binding LitorjiaPage.Templates}"
+                                  SelectedItem="{Binding LitorjiaPage.SelectedTemplate, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="0">
+                                        <TextBlock Text="{Binding Label}" FontSize="14" />
+                                        <TextBlock Text="{Binding FamilyLabel}" FontSize="11"
+                                                   Foreground="{DynamicResource TextMuted}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
 
-                    <TextBox Text="{Binding LitorjiaPage.NewTitle, Mode=TwoWay}"
-                             Watermark="Lohatenin'ny fivoriana" CornerRadius="8" />
-                    <TextBox Text="{Binding LitorjiaPage.NewDate, Mode=TwoWay}"
-                             Watermark="yyyy-MM-dd" CornerRadius="8" />
+                        <TextBox Text="{Binding LitorjiaPage.NewTitle, Mode=TwoWay}"
+                                 Watermark="Lohatenin'ny fivoriana" CornerRadius="8" />
+                        <TextBox Text="{Binding LitorjiaPage.NewDate, Mode=TwoWay}"
+                                 Watermark="yyyy-MM-dd" CornerRadius="8" />
 
-                    <Button Classes="primary" HorizontalAlignment="Stretch"
-                            Command="{Binding LitorjiaPage.CreateFromTemplateCommand}">
-                        <TextBlock Text="Mamorona avy amin'ny gabarit"
-                                   Foreground="#FFFFFF" TextWrapping="Wrap"
-                                   TextAlignment="Center" />
-                    </Button>
-                    <Button Classes="ghost" HorizontalAlignment="Stretch"
-                            Command="{Binding LitorjiaPage.CreateBlankCommand}">
-                        <TextBlock Text="Fivoriana tsy misy gabarit"
-                                   TextWrapping="Wrap" TextAlignment="Center" />
-                    </Button>
+                        <Button Classes="primary" HorizontalAlignment="Stretch"
+                                Command="{Binding LitorjiaPage.CreateFromTemplateCommand}">
+                            <TextBlock Text="Mamorona avy amin'ny gabarit"
+                                       Foreground="#FFFFFF" TextWrapping="Wrap"
+                                       TextAlignment="Center" />
+                        </Button>
+                        <Button Classes="ghost" HorizontalAlignment="Stretch"
+                                Command="{Binding LitorjiaPage.CreateBlankCommand}">
+                            <TextBlock Text="Fivoriana tsy misy gabarit"
+                                       TextWrapping="Wrap" TextAlignment="Center" />
+                        </Button>
 
-                    <Border Height="1" Background="{DynamicResource BorderSep}" />
+                        <Border Height="1" Background="{DynamicResource BorderSep}" />
 
-                    <TextBlock Text="PROGRAMMES" Classes="section" />
+                        <TextBlock Text="PROGRAMMES" Classes="section" />
 
-                    <ListBox ItemsSource="{Binding LitorjiaPage.Programs}"
-                             SelectedItem="{Binding LitorjiaPage.SelectedProgram, Mode=TwoWay}"
-                             Background="Transparent" BorderThickness="0" Padding="0"
-                             MaxHeight="360">
+                        <ListBox ItemsSource="{Binding LitorjiaPage.Programs}"
+                                 SelectedItem="{Binding LitorjiaPage.SelectedProgram, Mode=TwoWay}"
+                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                 MaxHeight="360">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,0,4" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
+                                            BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding DateLabel}" FontSize="12"
+                                                       Foreground="{DynamicResource TextMuted}" />
+                                            <TextBlock Text="{Binding Summary}" FontSize="12"
+                                                       Foreground="{DynamicResource TextAccent}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="{Binding LitorjiaPage.Status}" Classes="muted"
+                                   FontSize="13" TextWrapping="Wrap"
+                                   IsVisible="{Binding LitorjiaPage.HasStatus}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- ===== Arbre du programme ===== -->
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+
+                    <Border Classes="card" Padding="14,12" IsVisible="{Binding LitorjiaPage.HasSelection}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="FIVORIANA" Classes="section" />
+                                <TextBlock Text="{Binding LitorjiaPage.SelectedTitle}"
+                                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding LitorjiaPage.SelectedSubtitle}"
+                                           Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                                        VerticalAlignment="Center">
+                                <Button Classes="ghost" Command="{Binding LitorjiaPage.DuplicateProgramCommand}"
+                                        ToolTip.Tip="Adikao">
+                                    <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="{DynamicResource TextPrimary}" />
+                                </Button>
+                                <Button Classes="ghost" Command="{Binding LitorjiaPage.DeleteProgramCommand}"
+                                        ToolTip.Tip="Fafao">
+                                    <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B4534B" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Barre d'outils de l'arbre -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0"
+                          IsVisible="{Binding LitorjiaPage.HasSelection}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox ItemsSource="{Binding LitorjiaPage.TypeOptions}"
+                                      SelectedItem="{Binding LitorjiaPage.NewNodeTypeOption, Mode=TwoWay}"
+                                      Width="150">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Classes="primary" Command="{Binding LitorjiaPage.AddNodeCommand}">
+                                <TextBlock Text="+ Singa" Foreground="#FFFFFF" />
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.MoveNodeUpCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Miakatra">
+                                <TextBlock Text="↑" FontSize="15" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.MoveNodeDownCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Midina">
+                                <TextBlock Text="↓" FontSize="15" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.IndentNodeCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Atsofohy ao anaty">
+                                <TextBlock Text="→" FontSize="15" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.OutdentNodeCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Avoahy">
+                                <TextBlock Text="←" FontSize="15" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.DuplicateNodeCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Adikao">
+                                <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="{DynamicResource TextPrimary}" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.DeleteNodeCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Fafao">
+                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B4534B" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.OpenSelectedNodeCommand}"
+                                    IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Sokafy">
+                                <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
+                                      Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ListBox Grid.Row="2" Margin="0,8,0,0"
+                             ItemsSource="{Binding LitorjiaPage.Rows}"
+                             SelectedItem="{Binding LitorjiaPage.SelectedRow, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0">
                         <ListBox.Styles>
                             <Style Selector="ListBoxItem">
                                 <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0,0,0,4" />
+                                <Setter Property="Margin" Value="0" />
                                 <Setter Property="Background" Value="Transparent" />
                             </Style>
                         </ListBox.Styles>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
-                                        BorderThickness="1" CornerRadius="10" Padding="10,8">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding DateLabel}" FontSize="12"
-                                                   Foreground="{DynamicResource TextMuted}" />
-                                        <TextBlock Text="{Binding Summary}" FontSize="12"
-                                                   Foreground="{DynamicResource TextAccent}" TextWrapping="Wrap" />
-                                    </StackPanel>
+                                        BorderThickness="1" CornerRadius="10"
+                                        Margin="0,0,0,4" Padding="10,8"
+                                        IsVisible="{Binding RowVisible}">
+                                    <Grid ColumnDefinitions="5,26,*,Auto" Margin="{Binding Indent}">
+                                        <Border Background="{Binding ColorBrush}" CornerRadius="2" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Icon}"
+                                                   FontSize="15" Foreground="{Binding ColorBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="2" Margin="4,0,8,0" Spacing="1">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Summary}" FontSize="12"
+                                                       Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="hamenoana"
+                                                   FontSize="11" Foreground="#B4534B"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding IsIncomplete}" />
+                                    </Grid>
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-
-                    <TextBlock Text="{Binding LitorjiaPage.Status}" Classes="muted"
-                               FontSize="13" TextWrapping="Wrap"
-                               IsVisible="{Binding LitorjiaPage.HasStatus}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ===== Arbre du programme ===== -->
-            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
-
-                <Border Classes="card" Padding="14,12" IsVisible="{Binding LitorjiaPage.HasSelection}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="FIVORIANA" Classes="section" />
-                            <TextBlock Text="{Binding LitorjiaPage.SelectedTitle}"
-                                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
-                                       TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding LitorjiaPage.SelectedSubtitle}"
-                                       Classes="muted" FontSize="12" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
-                                    VerticalAlignment="Center">
-                            <Button Classes="ghost" Command="{Binding LitorjiaPage.DuplicateProgramCommand}"
-                                    ToolTip.Tip="Adikao">
-                                <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="{DynamicResource TextPrimary}" />
-                            </Button>
-                            <Button Classes="ghost" Command="{Binding LitorjiaPage.DeleteProgramCommand}"
-                                    ToolTip.Tip="Fafao">
-                                <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B4534B" />
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Barre d'outils de l'arbre -->
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0"
-                      IsVisible="{Binding LitorjiaPage.HasSelection}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ComboBox ItemsSource="{Binding LitorjiaPage.TypeOptions}"
-                                  SelectedItem="{Binding LitorjiaPage.NewNodeTypeOption, Mode=TwoWay}"
-                                  Width="150">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <Button Classes="primary" Command="{Binding LitorjiaPage.AddNodeCommand}">
-                            <TextBlock Text="+ Singa" Foreground="#FFFFFF" />
-                        </Button>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.MoveNodeUpCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Miakatra">
-                            <TextBlock Text="↑" FontSize="15" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.MoveNodeDownCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Midina">
-                            <TextBlock Text="↓" FontSize="15" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.IndentNodeCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Atsofohy ao anaty">
-                            <TextBlock Text="→" FontSize="15" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.OutdentNodeCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Avoahy">
-                            <TextBlock Text="←" FontSize="15" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.DuplicateNodeCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Adikao">
-                            <Path Classes="icon" Data="{StaticResource IcoCopy}" Fill="{DynamicResource TextPrimary}" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.DeleteNodeCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Fafao">
-                            <Path Classes="icon" Data="{StaticResource IcoClose}" Fill="#B4534B" />
-                        </Button>
-                        <Button Classes="ghost" Padding="8,5" Command="{Binding LitorjiaPage.OpenSelectedNodeCommand}"
-                                IsVisible="{Binding LitorjiaPage.HasNode}" ToolTip.Tip="Sokafy">
-                            <Path Classes="icon" Data="{StaticResource IcoChevronRight}"
-                                  Fill="Transparent" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" />
-                        </Button>
-                    </StackPanel>
                 </Grid>
 
-                <ListBox Grid.Row="2" Margin="0,8,0,0"
-                         ItemsSource="{Binding LitorjiaPage.Rows}"
-                         SelectedItem="{Binding LitorjiaPage.SelectedRow, Mode=TwoWay}"
-                         Background="Transparent" BorderThickness="0" Padding="0">
-                    <ListBox.Styles>
-                        <Style Selector="ListBoxItem">
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0" />
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                    </ListBox.Styles>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderSoft}"
-                                    BorderThickness="1" CornerRadius="10"
-                                    Margin="0,0,0,4" Padding="10,8"
-                                    IsVisible="{Binding RowVisible}">
-                                <Grid ColumnDefinitions="5,26,*,Auto" Margin="{Binding Indent}">
-                                    <Border Background="{Binding ColorBrush}" CornerRadius="2" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Icon}"
-                                               FontSize="15" Foreground="{Binding ColorBrush}"
-                                               VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="2" Margin="4,0,8,0" Spacing="1">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Summary}" FontSize="12"
-                                                   Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="3" Text="hamenoana"
-                                               FontSize="11" Foreground="#B4534B"
-                                               VerticalAlignment="Center"
-                                               IsVisible="{Binding IsIncomplete}" />
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <!-- ===== Éditeur du nœud ===== -->
+                <Border Grid.Column="2" Classes="card" Padding="14" Margin="12,0,0,0"
+                        VerticalAlignment="Top" IsVisible="{Binding LitorjiaPage.HasNode}">
+                    <ScrollViewer MaxHeight="620">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="SINGA VOAFIDY" Classes="section" />
+
+                            <TextBox Text="{Binding LitorjiaPage.NodeTitle, Mode=TwoWay}"
+                                     Watermark="Lohateny" CornerRadius="8" />
+
+                            <ComboBox ItemsSource="{Binding LitorjiaPage.TypeOptions}"
+                                      SelectedItem="{Binding LitorjiaPage.SelectedTypeOption, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <!-- Hira -->
+                            <Grid ColumnDefinitions="*,*" IsVisible="{Binding LitorjiaPage.IsHymnNode}">
+                                <TextBox Text="{Binding LitorjiaPage.NodeHymnBook, Mode=TwoWay}"
+                                         Watermark="FFPM" CornerRadius="8" />
+                                <TextBox Grid.Column="1" Margin="8,0,0,0"
+                                         Text="{Binding LitorjiaPage.NodeHymnNumber, Mode=TwoWay}"
+                                         Watermark="Laharana" CornerRadius="8" />
+                            </Grid>
+                            <TextBox Text="{Binding LitorjiaPage.NodeStanzas, Mode=TwoWay}"
+                                     Watermark="Andalana (ohatra : 1,2,4)"
+                                     CornerRadius="8"
+                                     IsVisible="{Binding LitorjiaPage.IsHymnNode}" />
+
+                            <!-- Vakiteny -->
+                            <TextBox Text="{Binding LitorjiaPage.NodeReference, Mode=TwoWay}"
+                                     Watermark="Vakiteny (ohatra : Jao 3:16 ; Sal 23)"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
+                                     CornerRadius="8"
+                                     IsVisible="{Binding LitorjiaPage.IsBibleNode}" />
+
+                            <!-- Vavaka -->
+                            <ComboBox ItemsSource="{Binding LitorjiaPage.PrayerKinds}"
+                                      SelectedItem="{Binding LitorjiaPage.NodePrayerKind, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      IsVisible="{Binding LitorjiaPage.IsPrayerNode}" />
+
+                            <!-- Fanekem-pinoana -->
+                            <TextBox Text="{Binding LitorjiaPage.NodeCreedVersion, Mode=TwoWay}"
+                                     Watermark="Version (1–4)" CornerRadius="8"
+                                     IsVisible="{Binding LitorjiaPage.IsCreedNode}" />
+
+                            <!-- Lahatsoratra / hafa -->
+                            <TextBox Text="{Binding LitorjiaPage.NodeBody, Mode=TwoWay}"
+                                     Watermark="Lahatsoratra" AcceptsReturn="True"
+                                     TextWrapping="Wrap" MinHeight="90" CornerRadius="8"
+                                     IsVisible="{Binding LitorjiaPage.IsTextNode}" />
+
+                            <TextBox Text="{Binding LitorjiaPage.NodeNote, Mode=TwoWay}"
+                                     Watermark="Fanamarihana" AcceptsReturn="True"
+                                     TextWrapping="Wrap" MinHeight="54" CornerRadius="8" />
+
+                            <CheckBox Content="Afeno" IsChecked="{Binding LitorjiaPage.NodeHidden, Mode=TwoWay}" />
+
+                            <Button Classes="primary" HorizontalAlignment="Stretch"
+                                    Command="{Binding LitorjiaPage.SaveNodeCommand}">
+                                <TextBlock Text="Tehirizo" Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" />
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
             </Grid>
 
-            <!-- ===== Éditeur du nœud ===== -->
-            <Border Grid.Column="2" Classes="card" Padding="14" Margin="12,0,0,0"
-                    VerticalAlignment="Top" IsVisible="{Binding LitorjiaPage.HasNode}">
-                <ScrollViewer MaxHeight="620">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="SINGA VOAFIDY" Classes="section" />
-
-                        <TextBox Text="{Binding LitorjiaPage.NodeTitle, Mode=TwoWay}"
-                                 Watermark="Lohateny" CornerRadius="8" />
-
-                        <ComboBox ItemsSource="{Binding LitorjiaPage.TypeOptions}"
-                                  SelectedItem="{Binding LitorjiaPage.SelectedTypeOption, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-
-                        <!-- Hira -->
-                        <Grid ColumnDefinitions="*,*" IsVisible="{Binding LitorjiaPage.IsHymnNode}">
-                            <TextBox Text="{Binding LitorjiaPage.NodeHymnBook, Mode=TwoWay}"
-                                     Watermark="FFPM" CornerRadius="8" />
-                            <TextBox Grid.Column="1" Margin="8,0,0,0"
-                                     Text="{Binding LitorjiaPage.NodeHymnNumber, Mode=TwoWay}"
-                                     Watermark="Laharana" CornerRadius="8" />
-                        </Grid>
-                        <TextBox Text="{Binding LitorjiaPage.NodeStanzas, Mode=TwoWay}"
-                                 Watermark="Andalana (ohatra : 1,2,4)"
-                                 CornerRadius="8"
-                                 IsVisible="{Binding LitorjiaPage.IsHymnNode}" />
-
-                        <!-- Vakiteny -->
-                        <TextBox Text="{Binding LitorjiaPage.NodeReference, Mode=TwoWay}"
-                                 Watermark="Vakiteny (ohatra : Jao 3:16 ; Sal 23)"
-                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
-                                 CornerRadius="8"
-                                 IsVisible="{Binding LitorjiaPage.IsBibleNode}" />
-
-                        <!-- Vavaka -->
-                        <ComboBox ItemsSource="{Binding LitorjiaPage.PrayerKinds}"
-                                  SelectedItem="{Binding LitorjiaPage.NodePrayerKind, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  IsVisible="{Binding LitorjiaPage.IsPrayerNode}" />
-
-                        <!-- Fanekem-pinoana -->
-                        <TextBox Text="{Binding LitorjiaPage.NodeCreedVersion, Mode=TwoWay}"
-                                 Watermark="Version (1–4)" CornerRadius="8"
-                                 IsVisible="{Binding LitorjiaPage.IsCreedNode}" />
-
-                        <!-- Lahatsoratra / hafa -->
-                        <TextBox Text="{Binding LitorjiaPage.NodeBody, Mode=TwoWay}"
-                                 Watermark="Lahatsoratra" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="90" CornerRadius="8"
-                                 IsVisible="{Binding LitorjiaPage.IsTextNode}" />
-
-                        <TextBox Text="{Binding LitorjiaPage.NodeNote, Mode=TwoWay}"
-                                 Watermark="Fanamarihana" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="54" CornerRadius="8" />
-
-                        <CheckBox Content="Afeno" IsChecked="{Binding LitorjiaPage.NodeHidden, Mode=TwoWay}" />
-
-                        <Button Classes="primary" HorizontalAlignment="Stretch"
-                                Command="{Binding LitorjiaPage.SaveNodeCommand}">
-                            <TextBlock Text="Tehirizo" Foreground="#FFFFFF"
-                                       HorizontalAlignment="Center" />
+            <!-- ===== Import JSON ===== -->
+            <Border Grid.Row="1" Classes="card" Background="{DynamicResource SurfaceCard}" Padding="16"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Width="620" IsVisible="{Binding LitorjiaPage.IsImportOpen}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="IMPORT FANDAHARANA (JSON)" Classes="section" />
+                    <TextBox Text="{Binding LitorjiaPage.ImportJson, Mode=TwoWay}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180"
+                             Watermark="Apetaho eto ny JSON…" CornerRadius="8" />
+                    <TextBlock Text="{Binding LitorjiaPage.ImportReport}" Classes="muted"
+                               FontSize="13" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="ghost" Command="{Binding LitorjiaPage.ValidateImportCommand}">
+                            <TextBlock Text="Diniho" />
+                        </Button>
+                        <Button Classes="primary" Command="{Binding LitorjiaPage.ConfirmImportCommand}">
+                            <TextBlock Text="Ampidiro" Foreground="#FFFFFF" />
+                        </Button>
+                        <Button Classes="ghost" Command="{Binding LitorjiaPage.ToggleImportCommand}">
+                            <TextBlock Text="Hidio" />
                         </Button>
                     </StackPanel>
-                </ScrollViewer>
+                </StackPanel>
             </Border>
         </Grid>
 
-        <!-- ===== Import JSON ===== -->
-        <Border Grid.Row="1" Classes="card" Background="{DynamicResource SurfaceCard}" Padding="16"
-                HorizontalAlignment="Center" VerticalAlignment="Center"
-                Width="620" IsVisible="{Binding LitorjiaPage.IsImportOpen}">
-            <StackPanel Spacing="8">
-                <TextBlock Text="IMPORT LITORJIA (JSON)" Classes="section" />
-                <TextBox Text="{Binding LitorjiaPage.ImportJson, Mode=TwoWay}"
-                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180"
-                         Watermark="Apetaho eto ny JSON…" CornerRadius="8" />
-                <TextBlock Text="{Binding LitorjiaPage.ImportReport}" Classes="muted"
-                           FontSize="13" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="ghost" Command="{Binding LitorjiaPage.ValidateImportCommand}">
-                        <TextBlock Text="Diniho" />
-                    </Button>
-                    <Button Classes="primary" Command="{Binding LitorjiaPage.ConfirmImportCommand}">
-                        <TextBlock Text="Ampidiro" Foreground="#FFFFFF" />
-                    </Button>
-                    <Button Classes="ghost" Command="{Binding LitorjiaPage.ToggleImportCommand}">
-                        <TextBlock Text="Hidio" />
-                    </Button>
-                </StackPanel>
-            </StackPanel>
-        </Border>
+        <!-- ===== Gabarit tsotra : l'ancien écran Fandaharana simple ===== -->
+        <Grid Grid.Row="1" IsVisible="{Binding LitorjiaPage.ShowSimpleTemplate}">
+            <fandaharana:FandaharanaView />
+        </Grid>
     </Grid>
 </UserControl>

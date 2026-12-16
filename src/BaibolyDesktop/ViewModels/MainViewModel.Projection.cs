@@ -72,7 +72,8 @@ public partial class MainViewModel
         if (song is null) return;
         var verses = _worship.GetSongVerses(song.Id);
         var label = $"{song.Category.ToUpperInvariant()} {song.Number}";
-        ProjectDeck(label, ProjectionDeckBuilder.FromSong(song, verses),
+        ProjectDeck(label, ProjectionDeckBuilder.FromSong(song, verses, null,
+                Projection.DeckMaxLines),
             ProjectionViewModel.ModeLecture);
     }
 
@@ -81,7 +82,8 @@ public partial class MainViewModel
     private void ProjectCreed(Creed? creed)
     {
         if (creed is null) return;
-        ProjectDeck(creed.DisplayName, ProjectionDeckBuilder.FromCreed(creed),
+        ProjectDeck(creed.DisplayName, ProjectionDeckBuilder.FromCreed(creed,
+                Projection.DeckMaxLines),
             ProjectionViewModel.ModeLecture);
     }
 
@@ -103,14 +105,14 @@ public partial class MainViewModel
             foreach (var program in new LitorjiaRepository().GetAllPrograms())
             {
                 var label = string.IsNullOrWhiteSpace(program.DateLabel)
-                    ? $"Litorjia · {program.Title}"
-                    : $"Litorjia · {program.Title} ({program.DateLabel})";
+                    ? $"Fandaharana · {program.Title}"
+                    : $"Fandaharana · {program.Title} ({program.DateLabel})";
                 options.Add(new ProjectionSourceOption(label, "litorjia", program.Id));
             }
         }
         catch (Exception ex)
         {
-            Status = $"Litorjia : {ex.Message}";
+            Status = $"Fandaharana : {ex.Message}";
         }
 
         try
@@ -118,14 +120,14 @@ public partial class MainViewModel
             foreach (var program in new FandaharanaRepository().GetAllPrograms())
             {
                 var label = string.IsNullOrWhiteSpace(program.DateLabel)
-                    ? $"Fandaharana · {program.Name}"
-                    : $"Fandaharana · {program.Name} ({program.DateLabel})";
+                    ? $"Gabarit tsotra · {program.Name}"
+                    : $"Gabarit tsotra · {program.Name} ({program.DateLabel})";
                 options.Add(new ProjectionSourceOption(label, "fandaharana", program.Id.ToString()));
             }
         }
         catch (Exception ex)
         {
-            Status = $"Fandaharana : {ex.Message}";
+            Status = $"Gabarit tsotra : {ex.Message}";
         }
 
         ProjectionPrograms = new ObservableCollection<ProjectionSourceOption>(options);
@@ -180,7 +182,8 @@ public partial class MainViewModel
         }
 
         ProjectDeck(full.Title,
-            ProjectionDeckBuilder.FromLitProgram(full, _database, _worship),
+            ProjectionDeckBuilder.FromLitProgram(full, _database, _worship,
+                Projection.DeckMaxLines),
             ProjectionViewModel.ModeCulte);
     }
 
@@ -196,7 +199,7 @@ public partial class MainViewModel
 
         ProjectDeck(program.Name,
             ProjectionDeckBuilder.FromWorshipProgram(program, items, _database, _worship,
-                Projection.Separators),
+                Projection.Separators, Projection.DeckMaxLines),
             ProjectionViewModel.ModeCulte);
     }
 
